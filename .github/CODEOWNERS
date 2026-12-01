@@ -1,0 +1,27 @@
+/routellm/contracts/   @SAKETH070706
+/routellm/stubs/       @SAKETH070706
+/routellm/gateway/     @SAKETH070706
+/routellm/router/      @SAKETH070706
+/routellm/db/          @SAKETH070706
+/config/               @SAKETH070706
+
+/routellm/providers/   @sathviknamburi
+/deploy/               @sathviknamburi
+/.github/workflows/    @sathviknamburi
+
+/routellm/analyzer/    @pushpagopisetti17
+/routellm/tools/       @pushpagopisetti17
+/routellm/cache/       @pushpagopisetti17
+/data/labels/          @pushpagopisetti17
+
+/routellm/evaluation/  @vishnu9392
+/routellm/worker/      @vishnu9392
+/routellm/bench/       @vishnu9392
+/data/bench/           @vishnu9392
+
+/routellm/security/    @rohith-1228
+/redteam/              @rohith-1228
+
+/dashboard/            @pavani14700
+/docs/                 @pavani14700
+/assets/               @pavani14700
