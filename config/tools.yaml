@@ -1,0 +1,20 @@
+version: 1
+intent_to_tool:
+  arithmetic: calculator
+  math_calculation: calculator
+  document_qa: kb_retrieval
+  kb_lookup: kb_retrieval
+  web_lookup: web_search
+tools:
+  calculator:
+    enabled: true
+    timeout_s: 1.0
+    pure_arithmetic_skips_llm: true
+  kb_retrieval:
+    enabled: true
+    timeout_s: 2.0
+    top_k: 4
+  web_search:
+    enabled: false
+    timeout_s: 5.0
+    require_public_privacy: true
