@@ -1,0 +1,52 @@
+groups:
+  - name: routellm_alerts
+    rules:
+      - alert: CircuitBreakerOpen
+        expr: routellm_providers_breaker_open > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Provider circuit breaker open for > 2 minutes"
+
+      - alert: HighProviderErrorRate
+        expr: |
+          sum(rate(routellm_providers_calls_total{outcome!="ok"}[5m]))
+          /
+          clamp_min(sum(rate(routellm_providers_calls_total[5m])), 1) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Provider error rate exceeded 5% for 5 minutes"
+
+      - alert: HighGatewayLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(routellm_gateway_latency_ms_bucket[5m])) by (le)) > 2000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Gateway p95 latency above 2000ms"
+
+      - alert: TenantBudgetBurnHigh
+        expr: routellm_security_budget_burn_ratio > 0.80
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tenant daily budget burn exceeded 80%"
+
+      - alert: ModelDriftDetected
+        expr: increase(routellm_evaluation_drift_events_total[15m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Online drift detector fired"
+
+      - alert: AuditLedgerVerifyFailing
+        expr: routellm_security_ledger_valid == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Audit ledger hash-chain verification failed"
