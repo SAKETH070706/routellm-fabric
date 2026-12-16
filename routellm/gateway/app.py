@@ -1,0 +1,276 @@
+"""FastAPI gateway application (Section 10.1 & 10.2 of docs/BLUEPRINT.md)."""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import AsyncIterator, Sequence
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, FastAPI, Header, Request, Response
+from fastapi.responses import JSONResponse
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+from pydantic import BaseModel, Field
+
+from routellm.contracts.models import (
+    Analyzer,
+    CapabilityStore,
+    ErrorCode,
+    Evaluator,
+    Executor,
+    Guard,
+    Message,
+    PolicyProfile,
+    RouteRequest,
+    Tool,
+)
+from routellm.db.writer import AsyncBatchedWriter
+from routellm.gateway.config import ConfigStore, ValidationError
+from routellm.gateway.orchestrator import Orchestrator, OrchestratorError, Redactor
+from routellm.gateway.tenant_loader import DefaultTenantLoader, TenantLoader
+from routellm.router.engine import PolicyRouter
+from routellm.stubs import (
+    StubAnalyzer,
+    StubCapabilityStore,
+    StubEvaluator,
+    StubExecutor,
+    StubGuard,
+)
+
+REQUEST_COUNTER = Counter(
+    "routellm_gateway_requests_total",
+    "Total gateway requests",
+    ["endpoint", "status"],
+)
+GATEWAY_LATENCY_MS = Histogram(
+    "routellm_gateway_latency_ms",
+    "Gateway request latency in milliseconds",
+    ["endpoint"],
+    buckets=[10, 25, 50, 75, 150, 300, 600, 1200, 2000, 5000],
+)
+
+_ERROR_STATUS_MAP: dict[str, int] = {
+    ErrorCode.INJECTION_BLOCKED.value: 400,
+    ErrorCode.ABUSE_BLOCKED.value: 400,
+    "STREAM_UNSUPPORTED": 400,
+    ErrorCode.PRIVACY_BLOCKED.value: 422,
+    ErrorCode.NO_CAPABLE_MODEL.value: 422,
+    ErrorCode.RATE_LIMIT_EXCEEDED.value: 429,
+    ErrorCode.BUDGET_EXHAUSTED.value: 402,
+    ErrorCode.UNAVAILABLE.value: 503,
+}
+
+
+class ChatCompletionRequest(BaseModel):
+    model: str = "auto"
+    messages: list[Message]
+    max_tokens: int = Field(512, ge=1, le=4096)
+    stream: bool = False
+    allow_tools: bool = True
+
+
+class FeedbackRequest(BaseModel):
+    request_id: str
+    thumbs_up: bool
+
+
+def _parse_profile(model_name: str) -> PolicyProfile:
+    if model_name.startswith("auto:"):
+        suffix = model_name.split(":", 1)[1]
+        try:
+            return PolicyProfile(suffix)
+        except ValueError:
+            return PolicyProfile.BALANCED
+    return PolicyProfile.BALANCED
+
+
+def create_app(
+    config_dir: Path | str = Path("config"),
+    guard: Guard | None = None,
+    analyzer: Analyzer | None = None,
+    executor: Executor | None = None,
+    evaluator: Evaluator | None = None,
+    capability_store: CapabilityStore | None = None,
+    tools: dict[str, Tool] | None = None,
+    writer: AsyncBatchedWriter | None = None,
+    redactor: Redactor | None = None,
+    tenant_loader: TenantLoader | None = None,
+    extra_routers: Sequence[APIRouter] | None = None,
+    config_store: ConfigStore | None = None,
+) -> FastAPI:
+    """Build the FastAPI gateway app with real or stub module implementations."""
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        if writer is not None:
+            writer.start()
+        try:
+            yield
+        finally:
+            if writer is not None:
+                await writer.shutdown()
+
+    app = FastAPI(title="RouteLLM Fabric", version="0.1.0", lifespan=lifespan)
+    cfg_store = config_store or ConfigStore(config_dir)
+
+    g = guard or StubGuard()
+    a = analyzer or StubAnalyzer()
+    e = executor or StubExecutor()
+    ev = evaluator or StubEvaluator()
+    cap = capability_store or StubCapabilityStore()
+    t_loader: TenantLoader = tenant_loader or DefaultTenantLoader()
+    router = PolicyRouter(config_store=cfg_store, capability_store=cap, executor=e)
+    orchestrator = Orchestrator(
+        config_store=cfg_store,
+        guard=g,
+        analyzer=a,
+        router=router,
+        executor=e,
+        evaluator=ev,
+        capability_store=cap,
+        tools=tools,
+        writer=writer,
+        redactor=redactor,
+    )
+
+    if extra_routers:
+        for extra_router in extra_routers:
+            app.include_router(extra_router)
+
+    @app.middleware("http")
+    async def request_id_middleware(request: Request, call_next: Any) -> Response:
+        req_id = request.headers.get("X-Request-Id") or f"req_{uuid.uuid4().hex[:12]}"
+        request.state.request_id = req_id
+        response: Response = await call_next(request)
+        response.headers["X-Request-Id"] = req_id
+        return response
+
+    @app.exception_handler(OrchestratorError)
+    async def orchestrator_error_handler(
+        request: Request, exc: OrchestratorError
+    ) -> JSONResponse:
+        code_str = exc.code.value if isinstance(exc.code, ErrorCode) else str(exc.code)
+        status_code = _ERROR_STATUS_MAP.get(code_str, 500)
+        return JSONResponse(
+            status_code=status_code,
+            content={
+                "error": {
+                    "code": code_str,
+                    "message": exc.message,
+                    "request_id": exc.request_id,
+                }
+            },
+        )
+
+    @app.get("/healthz")
+    async def healthz() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/readyz")
+    async def readyz() -> dict[str, str]:
+        return {"status": "ready"}
+
+    @app.get("/metrics")
+    async def metrics() -> Response:
+        return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+    @app.get("/v1/models")
+    async def list_models() -> dict[str, Any]:
+        models = [
+            {"id": m.id, "tier": m.tier, "locality": m.locality, "enabled": m.enabled}
+            for m in cfg_store.current.models.models
+        ]
+        return {"object": "list", "data": models}
+
+    @app.post("/v1/chat/completions")
+    async def chat_completions(
+        body: ChatCompletionRequest,
+        request: Request,
+        x_routellm_deadline_ms: int | None = Header(default=None),
+    ) -> dict[str, Any]:
+        req_id: str = request.state.request_id
+        if body.stream:
+            raise OrchestratorError(
+                "STREAM_UNSUPPORTED", "Streaming is not supported in MVP", req_id
+            )
+
+        tenant_id: str = getattr(request.state, "tenant_id", "tenant_default")
+        route_req = RouteRequest(
+            request_id=req_id,
+            tenant_id=tenant_id,
+            messages=body.messages,
+            profile=_parse_profile(body.model),
+            max_output_tokens=body.max_tokens,
+            deadline_ms=x_routellm_deadline_ms,
+            allow_tools=body.allow_tools,
+        )
+        tenant = await t_loader.load(tenant_id)
+        resp = await orchestrator.handle(route_req, tenant)
+        REQUEST_COUNTER.labels(endpoint="/v1/chat/completions", status="ok").inc()
+        GATEWAY_LATENCY_MS.labels(endpoint="/v1/chat/completions").observe(resp.meta.latency_ms)
+        return {
+            "id": resp.request_id,
+            "object": "chat.completion",
+            "model": resp.meta.model_id,
+            "choices": [
+                {
+                    "index": 0,
+                    "message": {"role": "assistant", "content": resp.text},
+                    "finish_reason": "stop",
+                }
+            ],
+            "x_routellm": resp.meta.model_dump(),
+        }
+
+    @app.post("/v1/route/explain")
+    async def route_explain(body: ChatCompletionRequest, request: Request) -> dict[str, Any]:
+        req_id: str = request.state.request_id
+        tenant_id: str = getattr(request.state, "tenant_id", "tenant_default")
+        route_req = RouteRequest(
+            request_id=req_id,
+            tenant_id=tenant_id,
+            messages=body.messages,
+            profile=_parse_profile(body.model),
+            max_output_tokens=body.max_tokens,
+            deadline_ms=None,
+            allow_tools=body.allow_tools,
+        )
+        tenant = await t_loader.load(tenant_id)
+        analysis, decision = await orchestrator.explain(route_req, tenant)
+        return {
+            "request_id": req_id,
+            "analysis": analysis.model_dump(),
+            "decision": decision.model_dump(),
+        }
+
+    @app.post("/v1/feedback")
+    async def feedback(body: FeedbackRequest) -> dict[str, Any]:
+        return {"ok": True, "request_id": body.request_id, "thumbs_up": body.thumbs_up}
+
+    @app.post("/admin/config/reload")
+    async def reload_config(request: Request) -> JSONResponse:
+        req_id: str = request.state.request_id
+        try:
+            new_cfg = cfg_store.reload()
+        except (ValidationError, ValueError, FileNotFoundError) as exc:
+            return JSONResponse(
+                status_code=422,
+                content={
+                    "error": {
+                        "code": "INVALID_CONFIG",
+                        "message": str(exc),
+                        "request_id": req_id,
+                    }
+                },
+            )
+        return JSONResponse(
+            status_code=200,
+            content={
+                "ok": True,
+                "policy_version": new_cfg.policies.version,
+                "models_version": new_cfg.models.version,
+            },
+        )
+
+    return app
