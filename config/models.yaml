@@ -1,0 +1,112 @@
+version: 1
+baseline_model: ext-large
+models:
+  - id: ext-small
+    provider: groq
+    vendor_model: SET_FROM_GROQ_DOCS
+    tier: S
+    locality: external
+    base_url: https://api.groq.com/openai/v1
+    price_in_per_mtok: 0.05
+    price_out_per_mtok: 0.08
+    ctx_window: 8192
+    max_output: 2048
+    timeout_s: 15.0
+    api_key_env: GROQ_API_KEY
+    priors: {low: [9, 1], mid: [5, 5], high: [2, 8]}
+
+  - id: ext-small-2
+    provider: gemini
+    vendor_model: SET_FROM_GEMINI_DOCS
+    tier: S
+    locality: external
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    price_in_per_mtok: 0.10
+    price_out_per_mtok: 0.40
+    ctx_window: 32768
+    max_output: 2048
+    timeout_s: 15.0
+    api_key_env: GEMINI_API_KEY
+    priors: {low: [8, 2], mid: [5, 5], high: [2, 8]}
+
+  - id: ext-medium
+    provider: gemini
+    vendor_model: SET_FROM_GEMINI_DOCS
+    tier: M
+    locality: external
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    price_in_per_mtok: 0.30
+    price_out_per_mtok: 1.20
+    ctx_window: 32768
+    max_output: 4096
+    timeout_s: 30.0
+    api_key_env: GEMINI_API_KEY
+    priors: {low: [9, 1], mid: [8, 2], high: [5, 5]}
+
+  - id: ext-medium-2
+    provider: groq
+    vendor_model: SET_FROM_GROQ_DOCS
+    tier: M
+    locality: external
+    base_url: https://api.groq.com/openai/v1
+    price_in_per_mtok: 0.35
+    price_out_per_mtok: 1.40
+    ctx_window: 32768
+    max_output: 4096
+    timeout_s: 30.0
+    api_key_env: GROQ_API_KEY
+    priors: {low: [8, 2], mid: [7, 3], high: [5, 5]}
+
+  - id: ext-large
+    provider: groq
+    vendor_model: SET_FROM_GROQ_DOCS
+    tier: L
+    locality: external
+    base_url: https://api.groq.com/openai/v1
+    price_in_per_mtok: 2.50
+    price_out_per_mtok: 10.00
+    ctx_window: 128000
+    max_output: 4096
+    timeout_s: 60.0
+    supports_tools: true
+    api_key_env: GROQ_API_KEY
+    priors: {low: [9, 1], mid: [9, 1], high: [8, 2]}
+
+  - id: ext-large-2
+    provider: gemini
+    vendor_model: SET_FROM_GEMINI_DOCS
+    tier: L
+    locality: external
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    price_in_per_mtok: 2.50
+    price_out_per_mtok: 10.00
+    ctx_window: 128000
+    max_output: 4096
+    timeout_s: 60.0
+    supports_tools: true
+    api_key_env: GEMINI_API_KEY
+    priors: {low: [9, 1], mid: [9, 1], high: [8, 2]}
+
+  - id: local-s
+    provider: ollama
+    vendor_model: SET_FROM_OLLAMA_DOCS
+    tier: S
+    locality: local
+    base_url: http://localhost:11434/v1
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+    ctx_window: 8192
+    max_output: 1024
+    timeout_s: 45.0
+    priors: {low: [7, 3], mid: [3, 7], high: [1, 9]}
+
+  - id: mock-s
+    provider: mock
+    vendor_model: mock
+    tier: S
+    locality: external
+    price_in_per_mtok: 0.10
+    price_out_per_mtok: 0.30
+    ctx_window: 8192
+    max_output: 2048
+    timeout_s: 5.0

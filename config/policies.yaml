@@ -1,0 +1,29 @@
+version: 3
+router_version: r1.0
+profiles:
+  economy:  {tau: 0.70, w_q: 0.25, w_c: 0.55, w_l: 0.20}
+  balanced: {tau: 0.80, w_q: 0.45, w_c: 0.35, w_l: 0.20}
+  quality:  {tau: 0.90, w_q: 0.70, w_c: 0.15, w_l: 0.15}
+  realtime: {tau: 0.70, w_q: 0.30, w_c: 0.15, w_l: 0.55}
+buckets: {low_max: 0.35, mid_max: 0.65}
+fallback: {max_hops: 3, retry_5xx: 1, backoff_ms: [200, 400]}
+breaker: {window: 20, min_calls: 10, error_rate: 0.5, consecutive_failures: 5, open_s: 30, probe_successes: 3}
+learning:
+  mode: exploit            # exploit | learn (Thompson sampling)
+  decay: 0.995
+  shrink_k: 5
+  judge_sample_rate: 0.10  # set to 1.0 in mock/drift demo config so drift fires within 60 requests
+  judge_spend_cap_ratio: 0.10
+  drift: {fast: 0.2, slow: 0.02, delta: 0.15, min_obs: 30, consecutive: 10}
+security:
+  enabled: true
+  max_input_chars: 32000
+  injection_block: 0.9
+  injection_flag: 0.5
+  abuse_block: 0.9
+  compress_ratio_min: 0.12
+cache:
+  enabled: true
+  threshold: 0.97
+  ttl_s: 3600
+  exclude_task_classes: [math, code, extract]
