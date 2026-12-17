@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from collections import deque
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -37,12 +38,16 @@ def build_admin_router(
     executor: Executor,
     capability_store: CapabilityStore,
     telemetry: AdminTelemetryStore | None = None,
+    read_dependencies: Sequence[Any] | None = None,
+    write_dependencies: Sequence[Any] | None = None,
 ) -> APIRouter:
     """Build Section 10.1 /admin/* endpoints consumed by the M6 dashboard."""
     router = APIRouter(prefix="/admin", tags=["admin"])
     store = telemetry or AdminTelemetryStore()
+    read_deps = list(read_dependencies) if read_dependencies else []
+    write_deps = list(write_dependencies) if write_dependencies else []
 
-    @router.get("/stats/summary")
+    @router.get("/stats/summary", dependencies=read_deps)
     async def stats_summary() -> dict[str, Any]:
         items = list(store.requests)
         total = len(items)
@@ -70,7 +75,7 @@ def build_admin_router(
             "active_alerts": [],
         }
 
-    @router.get("/stats/timeseries")
+    @router.get("/stats/timeseries", dependencies=read_deps)
     async def stats_timeseries() -> list[dict[str, Any]]:
         now_label = datetime.now(UTC).strftime("%H:%M")
         items = list(store.requests)
@@ -86,7 +91,7 @@ def build_admin_router(
             }
         ]
 
-    @router.get("/requests")
+    @router.get("/requests", dependencies=read_deps)
     async def list_requests(
         status: str | None = None,
         model_id: str | None = None,
@@ -99,14 +104,14 @@ def build_admin_router(
             items = [r for r in items if r.get("final_model_id") == model_id]
         return items[:limit]
 
-    @router.get("/requests/{request_id}")
+    @router.get("/requests/{request_id}", dependencies=read_deps)
     async def get_request_detail(request_id: str) -> dict[str, Any]:
         detail = store.details.get(request_id)
         if detail is None:
             raise HTTPException(status_code=404, detail=f"Request {request_id} not found")
         return detail
 
-    @router.get("/models/health")
+    @router.get("/models/health", dependencies=read_deps)
     async def models_health() -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         for spec in config_store.current.models.models:
@@ -127,7 +132,7 @@ def build_admin_router(
             )
         return out
 
-    @router.post("/models/{model_id}/toggle")
+    @router.post("/models/{model_id}/toggle", dependencies=write_deps)
     async def toggle_model(model_id: str) -> dict[str, Any]:
         for spec in config_store.current.models.models:
             if spec.id == model_id:
@@ -135,7 +140,7 @@ def build_admin_router(
                 return {"ok": True, "model_id": model_id, "enabled": spec.enabled}
         raise HTTPException(status_code=404, detail=f"Unknown model: {model_id}")
 
-    @router.get("/capability")
+    @router.get("/capability", dependencies=read_deps)
     async def capability_heatmap() -> list[dict[str, Any]]:
         cells: list[dict[str, Any]] = []
         task_classes = [TaskClass.QA_SIMPLE.value, TaskClass.CODE.value, TaskClass.MATH.value]
@@ -156,7 +161,7 @@ def build_admin_router(
                     )
         return cells
 
-    @router.get("/drift")
+    @router.get("/drift", dependencies=read_deps)
     async def drift_events() -> list[dict[str, Any]]:
         events: list[dict[str, Any]] = []
         for spec in config_store.current.models.models:
@@ -172,11 +177,11 @@ def build_admin_router(
                     )
         return events
 
-    @router.get("/benchmarks")
+    @router.get("/benchmarks", dependencies=read_deps)
     async def list_benchmarks() -> list[dict[str, Any]]:
         return store.benchmarks
 
-    @router.post("/benchmarks/run")
+    @router.post("/benchmarks/run", dependencies=write_deps)
     async def trigger_benchmark() -> dict[str, Any]:
         run_summary = {
             "id": f"bench_{len(store.benchmarks) + 1}",

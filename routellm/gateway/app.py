@@ -118,6 +118,9 @@ def create_app(
     retain_text_resolver: Callable[[str], Awaitable[bool]] | None = None,
     audit_ledger: AuditLogger | None = None,
     v1_dependencies: Sequence[Any] | None = None,
+    admin_write_dependencies: Sequence[Any] | None = None,
+    telemetry_hook: Callable[[dict[str, Any], dict[str, Any] | None], None] | None = None,
+    on_shutdown: Sequence[Callable[[], Awaitable[None]]] | None = None,
 ) -> FastAPI:
     """Build the FastAPI gateway app with real or stub module implementations."""
 
@@ -130,6 +133,9 @@ def create_app(
         finally:
             if writer is not None:
                 await writer.shutdown()
+            if on_shutdown:
+                for hook in on_shutdown:
+                    await hook()
 
     app = FastAPI(title="RouteLLM Fabric", version="0.1.0", lifespan=lifespan)
     cors_origins = [
@@ -169,8 +175,10 @@ def create_app(
         encryptor=encryptor,
         retain_text_resolver=retain_text_resolver,
         audit_ledger=audit_ledger,
+        telemetry_hook=telemetry_hook,
     )
     v1_deps = list(v1_dependencies) if v1_dependencies else []
+    admin_write_deps = list(admin_write_dependencies) if admin_write_dependencies else []
 
     if extra_routers:
         for extra_router in extra_routers:
@@ -308,7 +316,7 @@ def create_app(
     async def feedback(body: FeedbackRequest) -> dict[str, Any]:
         return {"ok": True, "request_id": body.request_id, "thumbs_up": body.thumbs_up}
 
-    @app.post("/admin/config/reload")
+    @app.post("/admin/config/reload", dependencies=admin_write_deps)
     async def reload_config(request: Request) -> JSONResponse:
         req_id: str = request.state.request_id
         try:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
 
@@ -43,7 +44,9 @@ from routellm.security import (
     install_log_redaction,
     keys_router,
     ledger_router,
+    require_admin,
     require_api_key,
+    require_viewer,
     security_router,
 )
 from routellm.tools import CalculatorTool, KnowledgeSearchTool, WebSearchTool
@@ -102,11 +105,16 @@ _tools: dict[str, Tool] = {
     "web_search": WebSearchTool(enabled=False),
 }
 _telemetry = AdminTelemetryStore()
+_auth_enabled = os.environ.get("ROUTELLM_AUTH_ENABLED", "").lower() in ("1", "true", "yes")
+_admin_read_deps = [Depends(require_viewer)] if _auth_enabled else None
+_admin_write_deps = [Depends(require_admin)] if _auth_enabled else None
 _admin_router = build_admin_router(
     config_store=_config_store,
     executor=_executor,
     capability_store=_capability_store,
     telemetry=_telemetry,
+    read_dependencies=_admin_read_deps,
+    write_dependencies=_admin_write_deps,
 )
 
 _tenant_loader: TenantLoader | None = None
@@ -122,8 +130,13 @@ if _redis_client is not None or _session_factory is not None:
 
 _key_ring = KeyRing.from_env()
 _encryptor = TextCipher(_key_ring) if _key_ring.enabled else None
-_auth_enabled = os.environ.get("ROUTELLM_AUTH_ENABLED", "").lower() in ("1", "true", "yes")
 _v1_deps = [Depends(require_api_key)] if _auth_enabled else None
+
+_shutdown_hooks: list[Callable[[], Awaitable[None]]] = [_executor.aclose]
+if _redis_client is not None:
+    _shutdown_hooks.append(_redis_client.aclose)
+if _database_url:
+    _shutdown_hooks.append(_engine.dispose)
 
 app = create_app(
     config_dir=_config_dir,
@@ -141,6 +154,9 @@ app = create_app(
     retain_text_resolver=_retain_text_resolver,
     audit_ledger=_audit_ledger,
     v1_dependencies=_v1_deps,
+    admin_write_dependencies=_admin_write_deps,
+    telemetry_hook=_telemetry.record,
+    on_shutdown=_shutdown_hooks,
     extra_routers=[
         build_mock_control_router(_mock_provider),
         _admin_router,
