@@ -27,6 +27,15 @@ from routellm.security.budget import (
     micro_to_usd,
     usd_to_micro,
 )
+from routellm.security.guard import (
+    SECURITY_SCREEN_EVENTS,
+    TENANT_LOADER_EVENTS,
+    RedisPostgresTenantLoader,
+    SecurityGuard,
+    TenantDataError,
+    TenantLoaderError,
+    TenantNotFoundError,
+)
 from routellm.security.injection import (
     CanaryRegistry,
     InjectionAssessment,
@@ -75,10 +84,17 @@ __all__ = [
     "RebuildDrainTimeoutError",
     "RebuildNoProgressError",
     "RedisBudgetGuard",
+    "RedisPostgresTenantLoader",
     "RedisRateLimiter",
     "RedisSpendVelocityStore",
+    "SECURITY_SCREEN_EVENTS",
+    "SecurityGuard",
     "SettlementOutcome",
     "SpendVelocityTracker",
+    "TENANT_LOADER_EVENTS",
+    "TenantDataError",
+    "TenantLoaderError",
+    "TenantNotFoundError",
     "VELOCITY_ANOMALIES",
     "compute_compress_ratio",
     "encode_key_component",
