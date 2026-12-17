@@ -93,6 +93,9 @@ def _cleanup_redis_sync(*tokens: str) -> None:
             if keys:
                 client.delete(*keys)
             client.srem("budget:tenants", tok)
+            from routellm.security.budget import _TENANTS_ZSET_KEY
+
+            client.zrem(_TENANTS_ZSET_KEY, tok)
     finally:
         client.close()
 

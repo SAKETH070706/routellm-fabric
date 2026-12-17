@@ -22,7 +22,13 @@ from routellm.security.auth import (
     PasswordHasher,
     RefreshTokenStore,
 )
-from routellm.security.budget import BudgetLimits, RedisBudgetGuard, _ScopeKeys, format_utc_day
+from routellm.security.budget import (
+    _TENANTS_ZSET_KEY,
+    BudgetLimits,
+    RedisBudgetGuard,
+    _ScopeKeys,
+    format_utc_day,
+)
 from routellm.security.guard import RedisPostgresTenantLoader
 from routellm.security.ledger import AuditLedgerService
 
@@ -41,6 +47,7 @@ async def _cleanup_redis_namespace(client: Any, *tokens: str) -> None:
         if keys:
             await client.delete(*keys)
         await client.srem("budget:tenants", tok)
+        await client.zrem(_TENANTS_ZSET_KEY, tok)
 
 
 @asynccontextmanager
