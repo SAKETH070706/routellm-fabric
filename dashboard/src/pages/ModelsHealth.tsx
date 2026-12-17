@@ -4,15 +4,23 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts'
-import { Activity, AlertTriangle, Power, Zap } from 'lucide-react'
+import { Activity, AlertTriangle, Cpu, Power, Zap } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { CHART_TOOLTIP_STYLE, ChartContainer } from '@/components/ui/chart'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { CapabilityHeatmap } from '@/components/dashboard/CapabilityHeatmap'
 import { BreakerBadge, TierBadge } from '@/components/dashboard/StatusBadges'
 import {
@@ -26,12 +34,14 @@ import type {
   DriftEvent,
   ModelHealthItem,
 } from '@/types/routellm'
+import { cn } from 'cn'
 
 export default function ModelsHealth() {
   const [models, setModels] = React.useState<ModelHealthItem[]>([])
   const [heatmap, setHeatmap] = React.useState<CapabilityCell[]>([])
   const [drift, setDrift] = React.useState<DriftEvent[]>([])
   const [timeline, setTimeline] = React.useState<BreakerTimelineEvent[]>([])
+  const [selectedModelId, setSelectedModelId] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     fetchModelsHealth().then((res) => {
@@ -64,6 +74,68 @@ export default function ModelsHealth() {
 
   return (
     <div className="space-y-6">
+      <section aria-label="Interactive Provider and Model Cards" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {models.map((m) => {
+          const isSelected = selectedModelId === m.id
+          return (
+            <Card
+              key={m.id}
+              onClick={() => setSelectedModelId((prev) => (prev === m.id ? null : m.id))}
+              className={cn(
+                'cursor-pointer py-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm',
+                isSelected && 'ring-2 ring-primary/40',
+                m.breaker_state === 'open' && 'border-rose-500/40 bg-rose-500/5',
+                !m.enabled && 'opacity-70'
+              )}
+            >
+              <CardContent className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <Cpu className="size-3.5 shrink-0 text-primary" />
+                      <span className="truncate font-mono text-sm font-semibold">{m.id}</span>
+                    </div>
+                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                      {m.provider} &middot; {m.vendor_model}
+                    </p>
+                  </div>
+                  <TierBadge tier={m.tier} />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <BreakerBadge state={m.breaker_state} />
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                    {m.calls_24h.toLocaleString()} calls
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 rounded-lg border bg-muted/25 p-2 text-center text-[11px] tabular-nums">
+                  <div>
+                    <p className="text-muted-foreground">p50</p>
+                    <p className="font-mono font-semibold">{m.p50_latency_ms}ms</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Quality</p>
+                    <p className="font-mono font-semibold">{(m.avg_quality * 100).toFixed(0)}%</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Err</p>
+                    <p
+                      className={cn(
+                        'font-mono font-semibold',
+                        m.error_rate_pct > 5 && 'text-rose-600 dark:text-rose-400'
+                      )}
+                    >
+                      {m.error_rate_pct.toFixed(1)}%
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )
+        })}
+      </section>
+
       <Card>
         <CardHeader>
           <CardTitle>Model Registry &amp; Circuit Breakers</CardTitle>
@@ -72,24 +144,27 @@ export default function ModelsHealth() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b bg-muted/40 text-left text-muted-foreground">
-                  <th className="px-3 py-2.5 font-medium">Model</th>
-                  <th className="px-3 py-2.5 font-medium">Tier / Locality</th>
-                  <th className="px-3 py-2.5 font-medium">Breaker</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Error %</th>
-                  <th className="px-3 py-2.5 font-medium text-right">p50 / p95</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Quality</th>
-                  <th className="px-3 py-2.5 font-medium text-right">$/1M (In/Out)</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Controls</th>
-                </tr>
-              </thead>
-              <tbody>
+          <div className="rounded-lg border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow>
+                  <TableHead>Model</TableHead>
+                  <TableHead>Tier / Locality</TableHead>
+                  <TableHead>Breaker</TableHead>
+                  <TableHead className="text-right">Error %</TableHead>
+                  <TableHead className="text-right">p50 / p95</TableHead>
+                  <TableHead className="text-right">Quality</TableHead>
+                  <TableHead className="text-right">$/1M (In/Out)</TableHead>
+                  <TableHead className="text-right">Controls</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {models.map((m) => (
-                  <tr key={m.id} className="border-b last:border-0 hover:bg-muted/30">
-                    <td className="px-3 py-2.5">
+                  <TableRow
+                    key={m.id}
+                    className={cn(selectedModelId === m.id && 'bg-primary/5')}
+                  >
+                    <TableCell>
                       <div className="flex items-center gap-2">
                         <span className="font-mono font-semibold">{m.id}</span>
                         {!m.enabled && (
@@ -101,31 +176,31 @@ export default function ModelsHealth() {
                       <p className="text-[11px] text-muted-foreground">
                         {m.provider} &middot; {m.vendor_model}
                       </p>
-                    </td>
-                    <td className="px-3 py-2.5">
+                    </TableCell>
+                    <TableCell>
                       <div className="flex items-center gap-1.5">
                         <TierBadge tier={m.tier} />
                         <Badge variant="secondary" className="text-[10px]">
                           {m.locality}
                         </Badge>
                       </div>
-                    </td>
-                    <td className="px-3 py-2.5">
+                    </TableCell>
+                    <TableCell>
                       <BreakerBadge state={m.breaker_state} />
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
                       {m.error_rate_pct.toFixed(1)}%
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
                       {m.p50_latency_ms} / {m.p95_latency_ms} ms
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
                       {(m.avg_quality * 100).toFixed(1)}%
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
                       ${m.price_in_per_mtok.toFixed(2)} / ${m.price_out_per_mtok.toFixed(2)}
-                    </td>
-                    <td className="px-3 py-2.5 text-right">
+                    </TableCell>
+                    <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <Button
                           variant={m.enabled ? 'outline' : 'default'}
@@ -153,11 +228,11 @@ export default function ModelsHealth() {
                           </Button>
                         ) : null}
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>
@@ -169,26 +244,17 @@ export default function ModelsHealth() {
             <CardDescription>End-to-end provider response latency in milliseconds</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[260px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={latencyChartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
-                  <XAxis dataKey="id" tick={{ fontSize: 10 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'var(--popover)',
-                      borderColor: 'var(--border)',
-                      borderRadius: '0.5rem',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
-                  <Bar dataKey="p50" name="p50 (ms)" fill="#0ea5e9" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="p95" name="p95 (ms)" fill="#6366f1" radius={[3, 3, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <ChartContainer heightClassName="h-[260px]">
+              <BarChart data={latencyChartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
+                <XAxis dataKey="id" tick={{ fontSize: 10 }} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Bar dataKey="p50" name="p50 (ms)" fill="#0ea5e9" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="p95" name="p95 (ms)" fill="#6366f1" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+              </BarChart>
+            </ChartContainer>
           </CardContent>
         </Card>
 
@@ -198,25 +264,18 @@ export default function ModelsHealth() {
             <CardDescription>Rolling empirical quality score (%) across active traffic</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[260px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={latencyChartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
-                  <XAxis dataKey="id" tick={{ fontSize: 10 }} />
-                  <YAxis domain={[50, 100]} tick={{ fontSize: 11 }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'var(--popover)',
-                      borderColor: 'var(--border)',
-                      borderRadius: '0.5rem',
-                      fontSize: '12px',
-                    }}
-                    formatter={(v) => [`${v}%`, 'Quality']}
-                  />
-                  <Bar dataKey="quality" name="Quality (%)" fill="#10b981" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <ChartContainer heightClassName="h-[260px]">
+              <BarChart data={latencyChartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
+                <XAxis dataKey="id" tick={{ fontSize: 10 }} />
+                <YAxis domain={[50, 100]} tick={{ fontSize: 11 }} />
+                <Tooltip
+                  contentStyle={CHART_TOOLTIP_STYLE}
+                  formatter={(v) => [`${v}%`, 'Quality']}
+                />
+                <Bar dataKey="quality" name="Quality (%)" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              </BarChart>
+            </ChartContainer>
           </CardContent>
         </Card>
       </div>

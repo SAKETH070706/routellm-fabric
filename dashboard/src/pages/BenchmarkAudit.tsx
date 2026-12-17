@@ -1,8 +1,10 @@
 import * as React from 'react'
 import {
+  Bar,
+  BarChart,
   CartesianGrid,
   Cell,
-  ResponsiveContainer,
+  Legend,
   Scatter,
   ScatterChart,
   Tooltip,
@@ -14,25 +16,48 @@ import { Download, Play, Trophy } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { CHART_TOOLTIP_STYLE, ChartContainer } from '@/components/ui/chart'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { ShimmerButton } from '@/components/dashboard/MagicPrimitives'
 import { TierBadge } from '@/components/dashboard/StatusBadges'
 import { fetchBenchmarks, runNewBenchmark } from '@/lib/api'
 import type { BenchmarkReport } from '@/types/routellm'
 
 export default function BenchmarkAudit() {
   const [reports, setReports] = React.useState<BenchmarkReport[]>([])
+  const [selectedId, setSelectedId] = React.useState<string>('')
   const [running, setRunning] = React.useState(false)
 
   React.useEffect(() => {
-    fetchBenchmarks().then(setReports)
+    fetchBenchmarks().then((res) => {
+      setReports(res)
+      if (res[0]) setSelectedId(res[0].id)
+    })
   }, [])
 
-  const activeReport = reports[0] ?? null
+  const activeReport =
+    reports.find((r) => r.id === selectedId) ?? reports[0] ?? null
 
   const handleRunAudit = async () => {
     setRunning(true)
     try {
       const next = await runNewBenchmark()
       setReports((prev) => [next, ...prev])
+      setSelectedId(next.id)
     } finally {
       setRunning(false)
     }
@@ -67,9 +92,15 @@ export default function BenchmarkAudit() {
     is_ours: Boolean(s.is_ours),
   }))
 
+  const latencyComparison = activeReport.systems.map((s) => ({
+    system: s.system.replace('RouteLLM Fabric ', 'RouteLLM '),
+    p50: s.p50_latency_ms,
+    p95: s.p95_latency_ms,
+  }))
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-base font-semibold">{activeReport.name}</h2>
@@ -84,33 +115,50 @@ export default function BenchmarkAudit() {
             </Badge>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Report ID: <span className="font-mono">{activeReport.id}</span> &middot; Generated{' '}
+            Audit Record <span className="font-mono">{activeReport.id}</span> &middot; Generated{' '}
             {new Date(activeReport.created_at).toLocaleString()}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {reports.length > 1 && (
+            <Select
+              value={activeReport.id}
+              onValueChange={(v) => v && setSelectedId(v)}
+            >
+              <SelectTrigger size="sm" className="w-56">
+                <SelectValue placeholder="Select audit report" />
+              </SelectTrigger>
+              <SelectContent>
+                {reports.map((rep) => (
+                  <SelectItem key={rep.id} value={rep.id}>
+                    {rep.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           <Button variant="outline" size="sm" onClick={handleDownloadJson} className="gap-1.5">
             <Download className="size-3.5" />
             Export JSON
           </Button>
-          <Button size="sm" onClick={handleRunAudit} disabled={running} className="gap-1.5">
+          <ShimmerButton size="sm" onClick={handleRunAudit} disabled={running}>
             <Play className="size-3.5" />
             {running ? 'Running Suite...' : 'Run Benchmark'}
-          </Button>
+          </ShimmerButton>
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Cost-vs-Quality Pareto Frontier</CardTitle>
-          <CardDescription>
-            Lower total cost (left) and higher quality (top) indicate Pareto dominance over static baselines
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Cost-vs-Quality Pareto Frontier</CardTitle>
+            <CardDescription>
+              Lower total cost (left) and higher quality (top) show Pareto dominance over baselines
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer heightClassName="h-[290px]">
               <ScatterChart margin={{ top: 12, right: 20, bottom: 12, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
                 <XAxis
@@ -146,7 +194,7 @@ export default function BenchmarkAudit() {
                     )
                   }}
                 />
-                <Scatter name="Systems" data={scatterData}>
+                <Scatter name="Systems" data={scatterData} isAnimationActive={false}>
                   {scatterData.map((entry) => (
                     <Cell
                       key={entry.name}
@@ -157,85 +205,107 @@ export default function BenchmarkAudit() {
                   ))}
                 </Scatter>
               </ScatterChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block size-2.5 rounded-full bg-blue-600" />
-              RouteLLM Fabric Profiles
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block size-2.5 rounded-full bg-slate-400" />
-              Static Baselines
-            </span>
-          </div>
-        </CardContent>
-      </Card>
+            </ChartContainer>
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block size-2.5 rounded-full bg-blue-600" />
+                RouteLLM Fabric Profiles
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block size-2.5 rounded-full bg-slate-400" />
+                Static Baselines
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Latency Comparison (p50 vs p95)</CardTitle>
+            <CardDescription>
+              Median and tail response times across routing systems
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer heightClassName="h-[290px]">
+              <BarChart
+                data={latencyComparison}
+                layout="vertical"
+                margin={{ top: 8, right: 16, left: 10, bottom: 0 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
+                <XAxis type="number" tick={{ fontSize: 11 }} unit="ms" />
+                <YAxis type="category" dataKey="system" width={145} tick={{ fontSize: 10 }} />
+                <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Bar dataKey="p50" name="p50 (ms)" fill="#0ea5e9" radius={[0, 3, 3, 0]} isAnimationActive={false} />
+                <Bar dataKey="p95" name="p95 (ms)" fill="#6366f1" radius={[0, 3, 3, 0]} isAnimationActive={false} />
+              </BarChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+      </div>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Trophy className="size-4 text-amber-500" />
-            Baseline Comparison Table
+            Baseline Comparison &amp; Benchmark Results
           </CardTitle>
           <CardDescription>
             Measured quality, cost, savings, latency, fallback rate, and ungrounded hallucination rate
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b bg-muted/40 text-left text-muted-foreground">
-                  <th className="px-3 py-2.5 font-medium">System</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Avg Quality</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Total Cost</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Savings</th>
-                  <th className="px-3 py-2.5 font-medium text-right">p50 / p95</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Fallback %</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Hallucination %</th>
-                </tr>
-              </thead>
-              <tbody>
+          <div className="rounded-lg border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow>
+                  <TableHead>System</TableHead>
+                  <TableHead className="text-right">Avg Quality</TableHead>
+                  <TableHead className="text-right">Total Cost</TableHead>
+                  <TableHead className="text-right">Savings</TableHead>
+                  <TableHead className="text-right">p50 / p95</TableHead>
+                  <TableHead className="text-right">Fallback %</TableHead>
+                  <TableHead className="text-right">Hallucination %</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {activeReport.systems.map((row) => (
-                  <tr
+                  <TableRow
                     key={row.system}
-                    className={
-                      row.is_ours
-                        ? 'border-b bg-primary/5 font-medium last:border-0'
-                        : 'border-b last:border-0 hover:bg-muted/30'
-                    }
+                    className={row.is_ours ? 'bg-primary/5 font-medium' : undefined}
                   >
-                    <td className="px-3 py-2.5">
+                    <TableCell>
                       <div className="flex items-center gap-2">
                         <span>{row.system}</span>
                         {row.is_ours && (
                           <Badge className="h-4 px-1.5 text-[10px]">OURS</Badge>
                         )}
                       </div>
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
                       {(row.avg_quality * 100).toFixed(1)}%
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
                       ${row.total_cost_usd.toFixed(2)}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
                       {row.cost_savings_pct.toFixed(1)}%
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
                       {row.p50_latency_ms} / {row.p95_latency_ms} ms
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
                       {row.fallback_rate_pct.toFixed(1)}%
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
                       {row.hallucination_rate_pct.toFixed(1)}%
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>
@@ -248,43 +318,43 @@ export default function BenchmarkAudit() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b bg-muted/40 text-left text-muted-foreground">
-                  <th className="px-3 py-2.5 font-medium">Task Class</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Prompts</th>
-                  <th className="px-3 py-2.5 font-medium">Dominant Tier</th>
-                  <th className="px-3 py-2.5 font-medium text-right">RouteLLM Q</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Always-Large Q</th>
-                  <th className="px-3 py-2.5 font-medium text-right">RouteLLM Cost</th>
-                  <th className="px-3 py-2.5 font-medium text-right">Savings</th>
-                </tr>
-              </thead>
-              <tbody>
+          <div className="rounded-lg border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow>
+                  <TableHead>Task Class</TableHead>
+                  <TableHead className="text-right">Prompts</TableHead>
+                  <TableHead>Dominant Tier</TableHead>
+                  <TableHead className="text-right">RouteLLM Q</TableHead>
+                  <TableHead className="text-right">Always-Large Q</TableHead>
+                  <TableHead className="text-right">RouteLLM Cost</TableHead>
+                  <TableHead className="text-right">Savings</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {activeReport.categories.map((cat) => (
-                  <tr key={cat.category} className="border-b last:border-0 hover:bg-muted/30">
-                    <td className="px-3 py-2.5 font-mono font-medium">{cat.category}</td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">{cat.count}</td>
-                    <td className="px-3 py-2.5">
+                  <TableRow key={cat.category}>
+                    <TableCell className="font-mono font-medium">{cat.category}</TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">{cat.count}</TableCell>
+                    <TableCell>
                       <TierBadge tier={cat.dominant_tier} />
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
                       {(cat.routellm_quality * 100).toFixed(1)}%
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-muted-foreground tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-muted-foreground tabular-nums">
                       {(cat.always_large_quality * 100).toFixed(1)}%
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
                       ${cat.routellm_cost_usd.toFixed(3)}
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                    </TableCell>
+                    <TableCell className="text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                       {cat.savings_pct.toFixed(1)}%
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>

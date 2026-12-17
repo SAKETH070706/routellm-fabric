@@ -13,6 +13,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { DecisionTracePanel } from '@/components/dashboard/DecisionTracePanel'
+import { ShimmerButton, ShineBorder } from '@/components/dashboard/MagicPrimitives'
+import { NumberTicker } from '@/components/dashboard/NumberTicker'
 import { TierBadge } from '@/components/dashboard/StatusBadges'
 import { POLICY_PROFILES } from '@/lib/mock-data'
 import { runPlaygroundRequest } from '@/lib/api'
@@ -185,27 +187,29 @@ export default function Playground() {
               <p className="text-xs text-muted-foreground">
                 {POLICY_PROFILES[profile].description}
               </p>
-              <Button type="submit" disabled={loading || !prompt.trim()} className="gap-1.5">
+              <ShimmerButton type="submit" disabled={loading || !prompt.trim()}>
                 <Play className="size-3.5" />
                 {loading ? 'Routing...' : 'Run Route & Explain'}
-              </Button>
+              </ShimmerButton>
             </div>
           </form>
         </CardContent>
       </Card>
 
       {result && (
-        <div className="space-y-4">
+        <div className="animate-page-enter space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card className="py-3">
-              <CardContent className="space-y-1">
-                <p className="text-xs text-muted-foreground">Selected Model</p>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-lg font-semibold">{result.meta.model_id}</span>
-                  <TierBadge tier={result.meta.tier} />
-                </div>
-              </CardContent>
-            </Card>
+            <ShineBorder tone="primary">
+              <Card className="h-full border-0 py-3 ring-0">
+                <CardContent className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Selected Model</p>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-lg font-semibold">{result.meta.model_id}</span>
+                    <TierBadge tier={result.meta.tier} />
+                  </div>
+                </CardContent>
+              </Card>
+            </ShineBorder>
             <Card className="py-3">
               <CardContent className="space-y-1">
                 <p className="text-xs text-muted-foreground">Actual Cost</p>
@@ -236,7 +240,7 @@ export default function Playground() {
               <CardContent className="space-y-1">
                 <p className="text-xs text-muted-foreground">Latency &amp; Flags</p>
                 <p className="font-mono text-lg font-semibold tabular-nums">
-                  {result.meta.latency_ms} ms
+                  <NumberTicker value={result.meta.latency_ms} suffix=" ms" />
                 </p>
                 <div className="flex flex-wrap gap-1">
                   {result.meta.flags.length === 0 ? (

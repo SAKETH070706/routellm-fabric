@@ -3,7 +3,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -11,8 +10,17 @@ import {
 import { CheckCircle2, KeyRound, Lock, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { CHART_TOOLTIP_STYLE, ChartContainer } from '@/components/ui/chart'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { MetricCard } from '@/components/dashboard/MetricCard'
+import { ShimmerButton, ShineBorder } from '@/components/dashboard/MagicPrimitives'
 import { fetchSecuritySummary, verifyLedgerChain } from '@/lib/api'
 import type { LedgerVerificationResult, SecuritySummary } from '@/types/routellm'
 
@@ -47,115 +55,136 @@ export default function Security() {
     <div className="space-y-6">
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
+          rowTheme="cyan"
           label="Requests Screened (24h)"
           value={summary.total_screened.toLocaleString()}
+          numericValue={summary.total_screened}
           subtext="Guard-In + Normalization"
+          gaugePercent={100}
+          delta="100% screened"
+          deltaTone="positive"
+          comparisonLabel="all gateway traffic"
           icon={ShieldCheck}
         />
         <MetricCard
+          rowTheme="amber"
           label="Blocked Requests"
           value={summary.total_blocked.toLocaleString()}
+          numericValue={summary.total_blocked}
           delta={`${((summary.total_blocked / summary.total_screened) * 100).toFixed(2)}%`}
           deltaTone="neutral"
           subtext="Zero model spend incurred"
+          gaugePercent={Math.min(100, (summary.total_blocked / Math.max(1, summary.total_screened)) * 1000)}
+          comparisonLabel="pre-model block rate"
           icon={ShieldAlert}
-          accentClass="bg-rose-500/12 text-rose-600 dark:text-rose-400"
         />
         <MetricCard
+          rowTheme="amber"
           label="PII Redactions (24h)"
           value={summary.pii_redactions_24h.toLocaleString()}
+          numericValue={summary.pii_redactions_24h}
           subtext="Redacted prior to external dispatch"
+          gaugePercent={Math.min(100, (summary.pii_redactions_24h / Math.max(1, summary.total_screened)) * 100)}
+          delta={`${((summary.pii_redactions_24h / Math.max(1, summary.total_screened)) * 100).toFixed(1)}%`}
+          deltaTone="neutral"
+          comparisonLabel="of screened traffic"
           icon={Lock}
-          accentClass="bg-amber-500/12 text-amber-600 dark:text-amber-400"
         />
         <MetricCard
+          rowTheme="violet"
           label="Red-Team Attack Success"
           value={`${summary.redteam_asr_after_pct.toFixed(1)}%`}
+          numericValue={summary.redteam_asr_after_pct}
+          decimals={1}
+          suffix="%"
           delta={`down from ${summary.redteam_asr_before_pct.toFixed(0)}%`}
           deltaTone="positive"
+          trendDirection="down"
+          gaugePercent={summary.redteam_asr_after_pct}
           subtext="NFR-7 Guardrail Efficacy"
+          comparisonLabel="post-guard ASR"
           icon={KeyRound}
-          accentClass="bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
         />
       </section>
 
       <div className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle>Blocks by Reason</CardTitle>
+            <CardTitle>Guard-In Blocks by Reason</CardTitle>
             <CardDescription>
-              Guard-In, rate-limiter, privacy, and budget enforcement breakdown
+              Prompt injection, rate-limiter, privacy, and budget enforcement breakdown
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="h-[220px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={summary.blocks_by_reason}
-                  layout="vertical"
-                  margin={{ top: 4, right: 16, left: 10, bottom: 4 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
-                  <XAxis type="number" tick={{ fontSize: 11 }} />
-                  <YAxis type="category" dataKey="code" width={145} tick={{ fontSize: 10 }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'var(--popover)',
-                      borderColor: 'var(--border)',
-                      borderRadius: '0.5rem',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Bar dataKey="count" name="Blocked Count" fill="#ef4444" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <ChartContainer heightClassName="h-[230px]">
+              <BarChart
+                data={summary.blocks_by_reason}
+                layout="vertical"
+                margin={{ top: 4, right: 16, left: 10, bottom: 4 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
+                <XAxis type="number" tick={{ fontSize: 11 }} />
+                <YAxis type="category" dataKey="code" width={145} tick={{ fontSize: 10 }} />
+                <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                <Bar dataKey="count" name="Blocked Count" fill="#ef4444" radius={[0, 4, 4, 0]} isAnimationActive={false} />
+              </BarChart>
+            </ChartContainer>
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>SHA-256 Audit Ledger</CardTitle>
-            <CardDescription>
-              Tamper-evident hash chain across all billing and routing events
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="rounded-lg border bg-muted/30 p-3 text-xs">
-              <p className="text-muted-foreground">Verification Status</p>
-              {ledger ? (
-                <div className="mt-2 space-y-1.5">
-                  <div className="flex items-center gap-2 font-semibold text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="size-4" />
-                    <span>Chain Verified ({ledger.checked_entries.toLocaleString()} entries)</span>
-                  </div>
-                  <p className="font-mono text-[11px] break-all text-muted-foreground">
-                    Head: {ledger.head_hash}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    Verified in {ledger.duration_ms} ms at{' '}
-                    {new Date(ledger.verified_at).toLocaleTimeString()}
-                  </p>
+        <div className="lg:col-span-2">
+          <ShineBorder tone={ledger?.verified ? 'emerald' : 'primary'} className="h-full">
+            <Card className="h-full border-0 ring-0">
+              <CardHeader>
+                <CardTitle>SHA-256 Hash-Chain Ledger</CardTitle>
+                <CardDescription>
+                  Tamper-evident hash chain across all billing and routing audit events
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="rounded-lg border bg-muted/30 p-3 text-xs">
+                  <p className="text-muted-foreground">Verification Status</p>
+                  {ledger ? (
+                    <div className="mt-2 space-y-1.5">
+                      <div className="flex items-center gap-2 font-semibold text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="size-4" />
+                        <span>
+                          Chain Verified ({ledger.checked_entries.toLocaleString()} entries)
+                        </span>
+                      </div>
+                      <p className="font-mono text-[11px] break-all text-muted-foreground">
+                        Head: {ledger.head_hash}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Verified in {ledger.duration_ms} ms at{' '}
+                        {new Date(ledger.verified_at).toLocaleTimeString()}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mt-1 text-muted-foreground">
+                      Run verification to recompute SHA-256 chain hashes from genesis entry.
+                    </p>
+                  )}
                 </div>
-              ) : (
-                <p className="mt-1 text-muted-foreground">
-                  Run verification to recompute SHA-256 chain hashes from genesis entry.
-                </p>
-              )}
-            </div>
 
-            <Button onClick={handleVerifyLedger} disabled={verifying} className="w-full gap-2">
-              <ShieldCheck className="size-4" />
-              {verifying ? 'Verifying SHA-256 Chain...' : 'Verify Ledger Integrity'}
-            </Button>
-          </CardContent>
-        </Card>
+                <ShimmerButton
+                  onClick={handleVerifyLedger}
+                  disabled={verifying}
+                  className="w-full"
+                >
+                  <ShieldCheck className="size-4" />
+                  {verifying ? 'Verifying SHA-256 Chain...' : 'Verify Ledger Integrity'}
+                </ShimmerButton>
+              </CardContent>
+            </Card>
+          </ShineBorder>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Tenant Budget Burn &amp; Privacy Policies</CardTitle>
+            <CardTitle>Tenant Budget Monitoring</CardTitle>
             <CardDescription>
               Redis atomic micro-USD reservation vs daily spend caps
             </CardDescription>
@@ -186,10 +215,12 @@ export default function Security() {
                   </div>
                   <div className="flex flex-wrap items-center justify-between text-[11px] text-muted-foreground tabular-nums">
                     <span>
-                      ${t.spent_today_usd.toFixed(2)} / ${t.daily_budget_usd.toFixed(2)} daily ({pct.toFixed(0)}%)
+                      ${t.spent_today_usd.toFixed(2)} / ${t.daily_budget_usd.toFixed(2)} daily (
+                      {pct.toFixed(0)}%)
                     </span>
                     <span>
-                      RPM: {t.current_rpm}/{t.rpm_limit} &middot; Req cap: ${t.per_request_cap_usd.toFixed(2)}
+                      RPM: {t.current_rpm}/{t.rpm_limit} &middot; Req cap: $
+                      {t.per_request_cap_usd.toFixed(2)}
                     </span>
                   </div>
                 </div>
@@ -200,39 +231,43 @@ export default function Security() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Recent Rate-Limit &amp; Budget Events</CardTitle>
+            <CardTitle>Rate-Limit &amp; Audit Events</CardTitle>
             <CardDescription>429 throttles and 402 budget cap rejections</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="overflow-x-auto rounded-lg border">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b bg-muted/40 text-left text-muted-foreground">
-                    <th className="px-3 py-2 font-medium">Time</th>
-                    <th className="px-3 py-2 font-medium">Tenant</th>
-                    <th className="px-3 py-2 font-medium">Limit</th>
-                    <th className="px-3 py-2 font-medium">Action</th>
-                    <th className="px-3 py-2 font-medium">Request</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <div className="rounded-lg border">
+              <Table>
+                <TableHeader className="bg-muted/40">
+                  <TableRow>
+                    <TableHead>Time</TableHead>
+                    <TableHead>Tenant</TableHead>
+                    <TableHead>Limit</TableHead>
+                    <TableHead>Action</TableHead>
+                    <TableHead>Request</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {summary.rate_limit_events.map((ev) => (
-                    <tr key={ev.id} className="border-b last:border-0">
-                      <td className="px-3 py-2 font-mono text-muted-foreground">{ev.timestamp}</td>
-                      <td className="px-3 py-2 font-mono">{ev.tenant_id}</td>
-                      <td className="px-3 py-2">
+                    <TableRow key={ev.id}>
+                      <TableCell className="font-mono text-muted-foreground">
+                        {ev.timestamp}
+                      </TableCell>
+                      <TableCell className="font-mono">{ev.tenant_id}</TableCell>
+                      <TableCell>
                         <Badge variant="secondary" className="font-mono text-[10px]">
                           {ev.limit_type}
                         </Badge>
-                      </td>
-                      <td className="px-3 py-2 font-mono text-rose-600 dark:text-rose-400">
+                      </TableCell>
+                      <TableCell className="font-mono text-rose-600 dark:text-rose-400">
                         {ev.action}
-                      </td>
-                      <td className="px-3 py-2 font-mono text-muted-foreground">{ev.request_id}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="font-mono text-muted-foreground">
+                        {ev.request_id}
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </CardContent>
         </Card>
