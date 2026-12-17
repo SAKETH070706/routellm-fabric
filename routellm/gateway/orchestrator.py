@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import logging
 import time
+from collections.abc import Awaitable, Callable, Mapping
 from datetime import UTC, datetime
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from routellm.contracts.models import (
     AnalysisResult,
@@ -51,6 +53,36 @@ class Redactor(Protocol):
     def restore(self, text: str, mapping: dict[str, str]) -> str: ...
 
 
+class TextEncryptor(Protocol):
+    """Optional AES-256-GCM payload encryptor (implemented by M5 TextCipher)."""
+
+    def encrypt_pair(
+        self,
+        prompt: str | None,
+        response: str | None,
+        *,
+        tenant_id: str,
+        request_id: str,
+        retain_text: bool,
+    ) -> Any: ...
+
+
+class AuditLogger(Protocol):
+    """Optional append-only audit ledger (implemented by M5 AuditLedgerService)."""
+
+    async def append(
+        self,
+        *,
+        actor: str,
+        event: str,
+        payload: Mapping[str, Any] | None = None,
+        tenant_id: str | None = None,
+    ) -> Any: ...
+
+
+_logger = logging.getLogger(__name__)
+
+
 class OrchestratorError(Exception):
     """Typed pipeline error mapped to HTTP status codes in the gateway."""
 
@@ -76,6 +108,9 @@ class Orchestrator:
         tools: dict[str, Tool] | None = None,
         writer: AsyncBatchedWriter | None = None,
         redactor: Redactor | None = None,
+        encryptor: TextEncryptor | None = None,
+        retain_text_resolver: Callable[[str], Awaitable[bool]] | None = None,
+        audit_ledger: AuditLogger | None = None,
     ) -> None:
         self._config_store = config_store
         self._guard = guard
@@ -87,6 +122,9 @@ class Orchestrator:
         self._tools = tools or {}
         self._writer = writer
         self._redactor = redactor
+        self._encryptor = encryptor
+        self._retain_text_resolver = retain_text_resolver
+        self._audit_ledger = audit_ledger
 
     async def explain(
         self, req: RouteRequest, tenant: TenantState
@@ -99,6 +137,42 @@ class Orchestrator:
     def _prompt_hash(self, messages: list[Message]) -> str:
         joined = "\n".join(m.content for m in messages)
         return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+    async def _emit_audit(
+        self, tenant_id: str, event: str, payload: dict[str, Any]
+    ) -> None:
+        if self._audit_ledger is None:
+            return
+        try:
+            await self._audit_ledger.append(
+                actor="gateway",
+                event=event,
+                payload=payload,
+                tenant_id=tenant_id,
+            )
+        except Exception:
+            _logger.warning("Failed to append audit ledger event %s", event)
+
+    async def _encrypt_retained(
+        self, tenant_id: str, request_id: str, messages: list[Message], response_text: str | None
+    ) -> tuple[bytes | None, bytes | None, str | None]:
+        if self._encryptor is None or self._retain_text_resolver is None:
+            return None, None, None
+        try:
+            should_retain = await self._retain_text_resolver(tenant_id)
+        except Exception:
+            return None, None, None
+        if not should_retain:
+            return None, None, None
+        prompt_text = "\n".join(m.content for m in messages)
+        pair = self._encryptor.encrypt_pair(
+            prompt_text,
+            response_text,
+            tenant_id=tenant_id,
+            request_id=request_id,
+            retain_text=should_retain,
+        )
+        return pair.prompt_enc, pair.response_enc, pair.enc_key_id
 
     def _persist_blocked(
         self,
@@ -162,8 +236,13 @@ class Orchestrator:
 
         # Step 1: Edge size cap (gated by security.enabled so red-team baseline is accurate)
         total_chars = sum(len(m.content) for m in req.messages)
-        if cfg.policies.security.enabled and total_chars > cfg.policies.security.max_input_chars:
+        if total_chars > cfg.policies.security.max_input_chars and cfg.policies.security.enabled:
             self._persist_blocked(req, ErrorCode.ABUSE_BLOCKED, t_start)
+            await self._emit_audit(
+                req.tenant_id,
+                "request.blocked",
+                {"request_id": req.request_id, "code": ErrorCode.ABUSE_BLOCKED.value},
+            )
             raise OrchestratorError(
                 ErrorCode.ABUSE_BLOCKED,
                 f"Input exceeds max_input_chars ({cfg.policies.security.max_input_chars})",
@@ -179,6 +258,11 @@ class Orchestrator:
                 else ErrorCode.ABUSE_BLOCKED
             )
             self._persist_blocked(req, code, t_start)
+            await self._emit_audit(
+                req.tenant_id,
+                "request.blocked",
+                {"request_id": req.request_id, "code": code.value, "flags": risk.flags},
+            )
             raise OrchestratorError(code, "Request blocked by security guard", req.request_id)
 
         # Step 3: Analyzer
@@ -401,6 +485,15 @@ class Orchestrator:
                         self._persist_blocked(
                             req, ErrorCode.INJECTION_BLOCKED, t_start, analysis, decision
                         )
+                        await self._emit_audit(
+                            req.tenant_id,
+                            "request.blocked",
+                            {
+                                "request_id": req.request_id,
+                                "code": ErrorCode.INJECTION_BLOCKED.value,
+                                "flags": out_flags,
+                            },
+                        )
                         raise OrchestratorError(
                             ErrorCode.INJECTION_BLOCKED,
                             "Response blocked by Guard-Out security check",
@@ -421,6 +514,19 @@ class Orchestrator:
                             result.usage.output_tokens,
                         )
                     total_latency = int((time.perf_counter() - t_start) * 1000)
+                    p_enc, r_enc, key_id = await self._encrypt_retained(
+                        req.tenant_id, req.request_id, req.messages, final_text
+                    )
+                    await self._emit_audit(
+                        req.tenant_id,
+                        "request.completed",
+                        {
+                            "request_id": req.request_id,
+                            "model_id": current_model_id,
+                            "hops": hop,
+                            "cost_usd": round(cumulative_cost, 8),
+                        },
+                    )
                     if self._writer is not None:
                         self._writer.enqueue(
                             RequestRecord(
@@ -441,6 +547,9 @@ class Orchestrator:
                                 router_overhead_ms=router_overhead_ms,
                                 flags=flags,
                                 prompt_sha256=prompt_sha,
+                                prompt_enc=p_enc,
+                                response_enc=r_enc,
+                                enc_key_id=key_id,
                             ),
                             DecisionRecord(
                                 id=decision.decision_id,

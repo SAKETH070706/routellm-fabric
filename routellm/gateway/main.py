@@ -4,29 +4,133 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Any
 
+from fastapi import Depends
+from redis.asyncio import Redis
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+from routellm.contracts.models import Guard
+from routellm.db.models import Tenant
+from routellm.db.writer import AsyncBatchedWriter
+from routellm.evaluation import BetaCapabilityStore, InMemoryBackend, InMemoryCache, SyncGate
+from routellm.gateway.admin import AdminTelemetryStore, build_admin_router
 from routellm.gateway.app import create_app
 from routellm.gateway.config import ConfigStore
+from routellm.gateway.tenant_loader import TenantLoader
 from routellm.providers import (
     CircuitBreaker,
     MockProvider,
     OpenAICompatibleExecutor,
     build_mock_control_router,
 )
+from routellm.security import (
+    AuditLedgerService,
+    KeyRing,
+    RedisBudgetGuard,
+    RedisPostgresTenantLoader,
+    SecurityGuard,
+    TextCipher,
+    auth_router,
+    install_log_redaction,
+    keys_router,
+    ledger_router,
+    require_api_key,
+    security_router,
+)
+
+install_log_redaction()
 
 _config_dir = Path(os.environ.get("ROUTELLM_CONFIG_DIR", "config"))
 _config_store = ConfigStore(_config_dir)
 _mock_provider = MockProvider()
-_breaker = CircuitBreaker(config=_config_store.current.policies.breaker)
+_redis_url = os.environ.get("REDIS_URL")
+_database_url = os.environ.get("DATABASE_URL")
+_redis_client: Any = Redis.from_url(_redis_url) if _redis_url else None
+
+_session_factory: async_sessionmaker[AsyncSession] | None = None
+_writer: AsyncBatchedWriter | None = None
+_audit_ledger: AuditLedgerService | None = None
+_retain_text_resolver = None
+
+if _database_url:
+    _engine = create_async_engine(_database_url, pool_pre_ping=True)
+    _session_factory = async_sessionmaker(_engine, expire_on_commit=False)
+
+    async def _flush_records(batch: list[Any]) -> None:
+        assert _session_factory is not None
+        async with _session_factory() as session:
+            session.add_all(batch)
+            await session.commit()
+
+    _writer = AsyncBatchedWriter(flush_fn=_flush_records)
+    _audit_ledger = AuditLedgerService(session_factory=_session_factory)
+
+    async def _resolve_retain_text(tenant_id: str) -> bool:
+        assert _session_factory is not None
+        async with _session_factory() as session:
+            val = await session.scalar(
+                select(Tenant.retain_text).where(Tenant.id == tenant_id)
+            )
+            return bool(val)
+
+    _retain_text_resolver = _resolve_retain_text
+
+_breaker = CircuitBreaker(
+    config=_config_store.current.policies.breaker,
+    redis_client=_redis_client,
+)
 _executor = OpenAICompatibleExecutor(
     config_store=_config_store,
     breaker=_breaker,
     mock_provider=_mock_provider,
 )
+_capability_store = BetaCapabilityStore(backend=InMemoryBackend(), cache=InMemoryCache())
+_evaluator = SyncGate()
+_telemetry = AdminTelemetryStore()
+_admin_router = build_admin_router(
+    config_store=_config_store,
+    executor=_executor,
+    capability_store=_capability_store,
+    telemetry=_telemetry,
+)
+
+_tenant_loader: TenantLoader | None = None
+_guard: Guard | None = None
+if _redis_client is not None or _session_factory is not None:
+    _m5_loader = RedisPostgresTenantLoader(
+        session_factory=_session_factory,
+        redis_client=_redis_client,
+    )
+    _tenant_loader = _m5_loader
+    _budget_guard = RedisBudgetGuard(_redis_client) if _redis_client is not None else None
+    _guard = SecurityGuard(budget_guard=_budget_guard, tenant_loader=_m5_loader)
+
+_key_ring = KeyRing.from_env()
+_encryptor = TextCipher(_key_ring) if _key_ring.enabled else None
+_auth_enabled = os.environ.get("ROUTELLM_AUTH_ENABLED", "").lower() in ("1", "true", "yes")
+_v1_deps = [Depends(require_api_key)] if _auth_enabled else None
 
 app = create_app(
     config_dir=_config_dir,
     config_store=_config_store,
+    guard=_guard,
     executor=_executor,
-    extra_routers=[build_mock_control_router(_mock_provider)],
+    evaluator=_evaluator,
+    capability_store=_capability_store,
+    writer=_writer,
+    tenant_loader=_tenant_loader,
+    encryptor=_encryptor,
+    retain_text_resolver=_retain_text_resolver,
+    audit_ledger=_audit_ledger,
+    v1_dependencies=_v1_deps,
+    extra_routers=[
+        build_mock_control_router(_mock_provider),
+        _admin_router,
+        auth_router,
+        keys_router,
+        security_router,
+        ledger_router,
+    ],
 )

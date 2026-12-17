@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import os
 import uuid
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, FastAPI, Header, Request, Response
+from fastapi import APIRouter, FastAPI, Header, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel, Field
@@ -27,7 +29,13 @@ from routellm.contracts.models import (
 )
 from routellm.db.writer import AsyncBatchedWriter
 from routellm.gateway.config import ConfigStore, ValidationError
-from routellm.gateway.orchestrator import Orchestrator, OrchestratorError, Redactor
+from routellm.gateway.orchestrator import (
+    AuditLogger,
+    Orchestrator,
+    OrchestratorError,
+    Redactor,
+    TextEncryptor,
+)
 from routellm.gateway.tenant_loader import DefaultTenantLoader, TenantLoader
 from routellm.router.engine import PolicyRouter
 from routellm.stubs import (
@@ -106,6 +114,10 @@ def create_app(
     tenant_loader: TenantLoader | None = None,
     extra_routers: Sequence[APIRouter] | None = None,
     config_store: ConfigStore | None = None,
+    encryptor: TextEncryptor | None = None,
+    retain_text_resolver: Callable[[str], Awaitable[bool]] | None = None,
+    audit_ledger: AuditLogger | None = None,
+    v1_dependencies: Sequence[Any] | None = None,
 ) -> FastAPI:
     """Build the FastAPI gateway app with real or stub module implementations."""
 
@@ -120,6 +132,20 @@ def create_app(
                 await writer.shutdown()
 
     app = FastAPI(title="RouteLLM Fabric", version="0.1.0", lifespan=lifespan)
+    cors_origins = [
+        o.strip()
+        for o in os.environ.get(
+            "ROUTELLM_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+        ).split(",")
+        if o.strip()
+    ]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     cfg_store = config_store or ConfigStore(config_dir)
 
     g = guard or StubGuard()
@@ -140,7 +166,11 @@ def create_app(
         tools=tools,
         writer=writer,
         redactor=redactor,
+        encryptor=encryptor,
+        retain_text_resolver=retain_text_resolver,
+        audit_ledger=audit_ledger,
     )
+    v1_deps = list(v1_dependencies) if v1_dependencies else []
 
     if extra_routers:
         for extra_router in extra_routers:
@@ -171,6 +201,28 @@ def create_app(
             },
         )
 
+    @app.exception_handler(HTTPException)
+    async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+        req_id = getattr(request.state, "request_id", "req_unknown")
+        if isinstance(exc.detail, dict) and "code" in exc.detail:
+            code_str = str(exc.detail["code"])
+            message = str(exc.detail.get("message", exc.detail))
+        else:
+            code_str = f"HTTP_{exc.status_code}"
+            message = str(exc.detail)
+        return JSONResponse(
+            status_code=exc.status_code,
+            headers=dict(exc.headers) if exc.headers else None,
+            content={
+                "detail": exc.detail,
+                "error": {
+                    "code": code_str,
+                    "message": message,
+                    "request_id": req_id,
+                },
+            },
+        )
+
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
         return {"status": "ok"}
@@ -183,7 +235,7 @@ def create_app(
     async def metrics() -> Response:
         return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
-    @app.get("/v1/models")
+    @app.get("/v1/models", dependencies=v1_deps)
     async def list_models() -> dict[str, Any]:
         models = [
             {"id": m.id, "tier": m.tier, "locality": m.locality, "enabled": m.enabled}
@@ -191,7 +243,7 @@ def create_app(
         ]
         return {"object": "list", "data": models}
 
-    @app.post("/v1/chat/completions")
+    @app.post("/v1/chat/completions", dependencies=v1_deps)
     async def chat_completions(
         body: ChatCompletionRequest,
         request: Request,
@@ -231,7 +283,7 @@ def create_app(
             "x_routellm": resp.meta.model_dump(),
         }
 
-    @app.post("/v1/route/explain")
+    @app.post("/v1/route/explain", dependencies=v1_deps)
     async def route_explain(body: ChatCompletionRequest, request: Request) -> dict[str, Any]:
         req_id: str = request.state.request_id
         tenant_id: str = getattr(request.state, "tenant_id", "tenant_default")
@@ -252,7 +304,7 @@ def create_app(
             "decision": decision.model_dump(),
         }
 
-    @app.post("/v1/feedback")
+    @app.post("/v1/feedback", dependencies=v1_deps)
     async def feedback(body: FeedbackRequest) -> dict[str, Any]:
         return {"ok": True, "request_id": body.request_id, "thumbs_up": body.thumbs_up}
 
