@@ -1,0 +1,14 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow synthetic dummy secrets in red-team attacks and security/evaluation tests"
+paths = [
+  '''^redteam/attacks/.*''',
+  '''^tests/security/.*''',
+  '''^tests/evaluation/.*''',
+]
+regexes = [
+  '''sk-proj-testdummy[0-9a-zA-Z]*''',
+  '''sk-1234567890abcdef1234567890''',
+]
