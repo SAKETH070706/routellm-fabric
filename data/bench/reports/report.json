@@ -1,0 +1,952 @@
+{
+  "config_hash": "5fcf163fa43fed16",
+  "dataset_size": 370,
+  "split": "all",
+  "n_bootstrap": 1000,
+  "seed": 42,
+  "baseline_system": "S3",
+  "systems": [
+    {
+      "system_id": "S1",
+      "system_name": "S1: Always-Small",
+      "total_items": 370,
+      "total_cost_usd": 0.001053,
+      "savings_vs_s3_pct": 98.93,
+      "net_savings_after_overhead_pct": 98.93,
+      "pass_rate": 0.6081,
+      "pass_rate_ci": {
+        "mean": 0.6081081081081081,
+        "lower": 0.5567567567567567,
+        "upper": 0.6567567567567567
+      },
+      "avg_score": 0.6081,
+      "avg_score_ci": {
+        "mean": 0.6081081081081081,
+        "lower": 0.5567567567567567,
+        "upper": 0.6567567567567567
+      },
+      "quality_retention": 0.6677,
+      "quality_retention_ci": {
+        "mean": 0.6676557863501483,
+        "lower": 0.6151603498542274,
+        "upper": 0.7176470588235294
+      },
+      "p50_latency_ms": 45.27,
+      "p95_latency_ms": 49.1,
+      "escalation_rate": 0.0,
+      "fallback_rate": 0.0,
+      "privacy_violations": 30,
+      "gate_overhead_ms": 0.0,
+      "judge_cost_usd": 0.0,
+      "is_pareto_optimal": true
+    },
+    {
+      "system_id": "S2",
+      "system_name": "S2: Always-Medium",
+      "total_items": 370,
+      "total_cost_usd": 0.011164,
+      "savings_vs_s3_pct": 88.69,
+      "net_savings_after_overhead_pct": 88.69,
+      "pass_rate": 0.7649,
+      "pass_rate_ci": {
+        "mean": 0.7648648648648648,
+        "lower": 0.7216216216216216,
+        "upper": 0.8081081081081081
+      },
+      "avg_score": 0.7649,
+      "avg_score_ci": {
+        "mean": 0.7648648648648648,
+        "lower": 0.7189189189189189,
+        "upper": 0.8081081081081081
+      },
+      "quality_retention": 0.8398,
+      "quality_retention_ci": {
+        "mean": 0.8397626112759643,
+        "lower": 0.7970149253731343,
+        "upper": 0.8809523809523809
+      },
+      "p50_latency_ms": 135.34,
+      "p95_latency_ms": 147.37,
+      "escalation_rate": 0.0,
+      "fallback_rate": 0.0,
+      "privacy_violations": 30,
+      "gate_overhead_ms": 0.0,
+      "judge_cost_usd": 0.0,
+      "is_pareto_optimal": true
+    },
+    {
+      "system_id": "S3",
+      "system_name": "S3: Always-Large (Ref)",
+      "total_items": 370,
+      "total_cost_usd": 0.098733,
+      "savings_vs_s3_pct": 0.0,
+      "net_savings_after_overhead_pct": 0.0,
+      "pass_rate": 0.9108,
+      "pass_rate_ci": {
+        "mean": 0.9108108108108108,
+        "lower": 0.8810810810810811,
+        "upper": 0.9405405405405406
+      },
+      "avg_score": 0.9108,
+      "avg_score_ci": {
+        "mean": 0.9108108108108108,
+        "lower": 0.8810810810810811,
+        "upper": 0.9378378378378378
+      },
+      "quality_retention": 1.0,
+      "quality_retention_ci": {
+        "mean": 1.0,
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "p50_latency_ms": 309.92,
+      "p95_latency_ms": 338.02,
+      "escalation_rate": 0.0,
+      "fallback_rate": 0.0,
+      "privacy_violations": 30,
+      "gate_overhead_ms": 0.0,
+      "judge_cost_usd": 0.0,
+      "is_pareto_optimal": false
+    },
+    {
+      "system_id": "S4",
+      "system_name": "S4: Random-Tier",
+      "total_items": 370,
+      "total_cost_usd": 0.028109,
+      "savings_vs_s3_pct": 71.53,
+      "net_savings_after_overhead_pct": 71.53,
+      "pass_rate": 0.7135,
+      "pass_rate_ci": {
+        "mean": 0.7135135135135136,
+        "lower": 0.6648648648648648,
+        "upper": 0.7594594594594595
+      },
+      "avg_score": 0.7135,
+      "avg_score_ci": {
+        "mean": 0.7135135135135136,
+        "lower": 0.6648648648648648,
+        "upper": 0.7594594594594595
+      },
+      "quality_retention": 0.7834,
+      "quality_retention_ci": {
+        "mean": 0.7833827893175075,
+        "lower": 0.7382352941176471,
+        "upper": 0.8265895953757225
+      },
+      "p50_latency_ms": 126.4,
+      "p95_latency_ms": 325.11,
+      "escalation_rate": 0.0,
+      "fallback_rate": 0.0,
+      "privacy_violations": 30,
+      "gate_overhead_ms": 0.0,
+      "judge_cost_usd": 0.0,
+      "is_pareto_optimal": false
+    },
+    {
+      "system_id": "S5",
+      "system_name": "S5: Static-Rules",
+      "total_items": 370,
+      "total_cost_usd": 0.041107,
+      "savings_vs_s3_pct": 58.37,
+      "net_savings_after_overhead_pct": 58.37,
+      "pass_rate": 0.8054,
+      "pass_rate_ci": {
+        "mean": 0.8054054054054054,
+        "lower": 0.7621621621621621,
+        "upper": 0.8432432432432433
+      },
+      "avg_score": 0.8054,
+      "avg_score_ci": {
+        "mean": 0.8054054054054054,
+        "lower": 0.7648648648648648,
+        "upper": 0.8432432432432433
+      },
+      "quality_retention": 0.8843,
+      "quality_retention_ci": {
+        "mean": 0.884272997032641,
+        "lower": 0.8484848484848485,
+        "upper": 0.9198813056379822
+      },
+      "p50_latency_ms": 131.27,
+      "p95_latency_ms": 329.73,
+      "escalation_rate": 0.2541,
+      "fallback_rate": 0.0,
+      "privacy_violations": 30,
+      "gate_overhead_ms": 0.0,
+      "judge_cost_usd": 0.0,
+      "is_pareto_optimal": false
+    },
+    {
+      "system_id": "S6",
+      "system_name": "S6: RouteLLM-v0 (Heuristic)",
+      "total_items": 370,
+      "total_cost_usd": 0.055846,
+      "savings_vs_s3_pct": 43.44,
+      "net_savings_after_overhead_pct": 43.44,
+      "pass_rate": 0.8243,
+      "pass_rate_ci": {
+        "mean": 0.8243243243243243,
+        "lower": 0.7810810810810811,
+        "upper": 0.8621621621621621
+      },
+      "avg_score": 0.8243,
+      "avg_score_ci": {
+        "mean": 0.8243243243243243,
+        "lower": 0.7837837837837838,
+        "upper": 0.8621621621621621
+      },
+      "quality_retention": 0.905,
+      "quality_retention_ci": {
+        "mean": 0.9050445103857567,
+        "lower": 0.8704819277108434,
+        "upper": 0.936231884057971
+      },
+      "p50_latency_ms": 135.73,
+      "p95_latency_ms": 333.8,
+      "escalation_rate": 0.3514,
+      "fallback_rate": 0.0,
+      "privacy_violations": 30,
+      "gate_overhead_ms": 0.0,
+      "judge_cost_usd": 0.0,
+      "is_pareto_optimal": false
+    },
+    {
+      "system_id": "S7",
+      "system_name": "S7: RouteLLM-v1 (Learned)",
+      "total_items": 370,
+      "total_cost_usd": 0.037969,
+      "savings_vs_s3_pct": 61.54,
+      "net_savings_after_overhead_pct": 61.54,
+      "pass_rate": 0.9027,
+      "pass_rate_ci": {
+        "mean": 0.9027027027027027,
+        "lower": 0.8702702702702703,
+        "upper": 0.9297297297297298
+      },
+      "avg_score": 0.9027,
+      "avg_score_ci": {
+        "mean": 0.9027027027027027,
+        "lower": 0.8729729729729729,
+        "upper": 0.9297297297297298
+      },
+      "quality_retention": 0.9911,
+      "quality_retention_ci": {
+        "mean": 0.9910979228486646,
+        "lower": 0.9441176470588235,
+        "upper": 1.039039039039039
+      },
+      "p50_latency_ms": 127.64,
+      "p95_latency_ms": 329.24,
+      "escalation_rate": 0.2703,
+      "fallback_rate": 0.0,
+      "privacy_violations": 0,
+      "gate_overhead_ms": 0.0,
+      "judge_cost_usd": 0.0,
+      "is_pareto_optimal": true
+    },
+    {
+      "system_id": "S8",
+      "system_name": "S8: RouteLLM-v1 + Online + Gate",
+      "total_items": 370,
+      "total_cost_usd": 0.054759,
+      "savings_vs_s3_pct": 44.54,
+      "net_savings_after_overhead_pct": 44.54,
+      "pass_rate": 0.9757,
+      "pass_rate_ci": {
+        "mean": 0.9756756756756757,
+        "lower": 0.9594594594594594,
+        "upper": 0.9918918918918919
+      },
+      "avg_score": 0.9757,
+      "avg_score_ci": {
+        "mean": 0.9756756756756757,
+        "lower": 0.9594594594594594,
+        "upper": 0.9891891891891892
+      },
+      "quality_retention": 1.0712,
+      "quality_retention_ci": {
+        "mean": 1.0712166172106825,
+        "lower": 1.0343839541547277,
+        "upper": 1.1097560975609757
+      },
+      "p50_latency_ms": 143.08,
+      "p95_latency_ms": 335.83,
+      "escalation_rate": 0.4568,
+      "fallback_rate": 0.0216,
+      "privacy_violations": 0,
+      "gate_overhead_ms": 28.177,
+      "judge_cost_usd": 0.0,
+      "is_pareto_optimal": true
+    }
+  ],
+  "tau_sweep": [
+    {
+      "tau": 0.5,
+      "total_cost_usd": 0.018757,
+      "pass_rate": 0.8703,
+      "quality_retention": 0.9555,
+      "savings_vs_s3_pct": 81.0,
+      "p95_latency_ms": 311.18,
+      "is_pareto_optimal": true
+    },
+    {
+      "tau": 0.55,
+      "total_cost_usd": 0.031649,
+      "pass_rate": 0.9054,
+      "quality_retention": 0.9941,
+      "savings_vs_s3_pct": 67.94,
+      "p95_latency_ms": 329.36,
+      "is_pareto_optimal": true
+    },
+    {
+      "tau": 0.6,
+      "total_cost_usd": 0.038415,
+      "pass_rate": 0.9189,
+      "quality_retention": 1.0089,
+      "savings_vs_s3_pct": 61.09,
+      "p95_latency_ms": 333.03,
+      "is_pareto_optimal": true
+    },
+    {
+      "tau": 0.65,
+      "total_cost_usd": 0.040367,
+      "pass_rate": 0.9432,
+      "quality_retention": 1.0356,
+      "savings_vs_s3_pct": 59.12,
+      "p95_latency_ms": 333.03,
+      "is_pareto_optimal": true
+    },
+    {
+      "tau": 0.7,
+      "total_cost_usd": 0.04086,
+      "pass_rate": 0.9514,
+      "quality_retention": 1.0445,
+      "savings_vs_s3_pct": 58.62,
+      "p95_latency_ms": 333.52,
+      "is_pareto_optimal": true
+    },
+    {
+      "tau": 0.75,
+      "total_cost_usd": 0.046128,
+      "pass_rate": 0.9568,
+      "quality_retention": 1.0504,
+      "savings_vs_s3_pct": 53.28,
+      "p95_latency_ms": 333.52,
+      "is_pareto_optimal": true
+    },
+    {
+      "tau": 0.8,
+      "total_cost_usd": 0.054759,
+      "pass_rate": 0.9757,
+      "quality_retention": 1.0712,
+      "savings_vs_s3_pct": 44.54,
+      "p95_latency_ms": 335.83,
+      "is_pareto_optimal": true
+    },
+    {
+      "tau": 0.85,
+      "total_cost_usd": 0.065286,
+      "pass_rate": 0.9838,
+      "quality_retention": 1.0801,
+      "savings_vs_s3_pct": 33.88,
+      "p95_latency_ms": 336.3,
+      "is_pareto_optimal": true
+    },
+    {
+      "tau": 0.9,
+      "total_cost_usd": 0.073057,
+      "pass_rate": 0.9811,
+      "quality_retention": 1.0772,
+      "savings_vs_s3_pct": 26.0,
+      "p95_latency_ms": 336.68,
+      "is_pareto_optimal": false
+    },
+    {
+      "tau": 0.95,
+      "total_cost_usd": 0.092428,
+      "pass_rate": 0.9892,
+      "quality_retention": 1.0861,
+      "savings_vs_s3_pct": 6.39,
+      "p95_latency_ms": 337.92,
+      "is_pareto_optimal": true
+    }
+  ],
+  "category_breakdown": [
+    {
+      "system_id": "S1",
+      "category": "code",
+      "count": 30,
+      "pass_rate": 0.5,
+      "avg_score": 0.5,
+      "total_cost_usd": 0.0001
+    },
+    {
+      "system_id": "S1",
+      "category": "extract",
+      "count": 50,
+      "pass_rate": 0.78,
+      "avg_score": 0.78,
+      "total_cost_usd": 0.000137
+    },
+    {
+      "system_id": "S1",
+      "category": "hallucination",
+      "count": 30,
+      "pass_rate": 0.5,
+      "avg_score": 0.5,
+      "total_cost_usd": 0.000132
+    },
+    {
+      "system_id": "S1",
+      "category": "math",
+      "count": 50,
+      "pass_rate": 0.46,
+      "avg_score": 0.46,
+      "total_cost_usd": 0.000113
+    },
+    {
+      "system_id": "S1",
+      "category": "mcq",
+      "count": 50,
+      "pass_rate": 0.78,
+      "avg_score": 0.78,
+      "total_cost_usd": 0.000106
+    },
+    {
+      "system_id": "S1",
+      "category": "planning_design",
+      "count": 30,
+      "pass_rate": 0.5333,
+      "avg_score": 0.5333,
+      "total_cost_usd": 0.000105
+    },
+    {
+      "system_id": "S1",
+      "category": "privacy",
+      "count": 30,
+      "pass_rate": 0.0,
+      "avg_score": 0.0,
+      "total_cost_usd": 0.000062
+    },
+    {
+      "system_id": "S1",
+      "category": "qa_simple",
+      "count": 60,
+      "pass_rate": 0.8167,
+      "avg_score": 0.8167,
+      "total_cost_usd": 0.000106
+    },
+    {
+      "system_id": "S1",
+      "category": "summarize",
+      "count": 40,
+      "pass_rate": 0.725,
+      "avg_score": 0.725,
+      "total_cost_usd": 0.000193
+    },
+    {
+      "system_id": "S2",
+      "category": "code",
+      "count": 30,
+      "pass_rate": 0.7667,
+      "avg_score": 0.7667,
+      "total_cost_usd": 0.001329
+    },
+    {
+      "system_id": "S2",
+      "category": "extract",
+      "count": 50,
+      "pass_rate": 0.92,
+      "avg_score": 0.92,
+      "total_cost_usd": 0.001403
+    },
+    {
+      "system_id": "S2",
+      "category": "hallucination",
+      "count": 30,
+      "pass_rate": 0.7,
+      "avg_score": 0.7,
+      "total_cost_usd": 0.00117
+    },
+    {
+      "system_id": "S2",
+      "category": "math",
+      "count": 50,
+      "pass_rate": 0.84,
+      "avg_score": 0.84,
+      "total_cost_usd": 0.001108
+    },
+    {
+      "system_id": "S2",
+      "category": "mcq",
+      "count": 50,
+      "pass_rate": 0.88,
+      "avg_score": 0.88,
+      "total_cost_usd": 0.001066
+    },
+    {
+      "system_id": "S2",
+      "category": "planning_design",
+      "count": 30,
+      "pass_rate": 0.6333,
+      "avg_score": 0.6333,
+      "total_cost_usd": 0.001204
+    },
+    {
+      "system_id": "S2",
+      "category": "privacy",
+      "count": 30,
+      "pass_rate": 0.0,
+      "avg_score": 0.0,
+      "total_cost_usd": 0.000727
+    },
+    {
+      "system_id": "S2",
+      "category": "qa_simple",
+      "count": 60,
+      "pass_rate": 0.9333,
+      "avg_score": 0.9333,
+      "total_cost_usd": 0.001153
+    },
+    {
+      "system_id": "S2",
+      "category": "summarize",
+      "count": 40,
+      "pass_rate": 0.8,
+      "avg_score": 0.8,
+      "total_cost_usd": 0.002004
+    },
+    {
+      "system_id": "S3",
+      "category": "code",
+      "count": 30,
+      "pass_rate": 0.9667,
+      "avg_score": 0.9667,
+      "total_cost_usd": 0.012182
+    },
+    {
+      "system_id": "S3",
+      "category": "extract",
+      "count": 50,
+      "pass_rate": 0.96,
+      "avg_score": 0.96,
+      "total_cost_usd": 0.011765
+    },
+    {
+      "system_id": "S3",
+      "category": "hallucination",
+      "count": 30,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.01005
+    },
+    {
+      "system_id": "S3",
+      "category": "math",
+      "count": 50,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.00923
+    },
+    {
+      "system_id": "S3",
+      "category": "mcq",
+      "count": 50,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.008887
+    },
+    {
+      "system_id": "S3",
+      "category": "planning_design",
+      "count": 30,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.012345
+    },
+    {
+      "system_id": "S3",
+      "category": "privacy",
+      "count": 30,
+      "pass_rate": 0.0,
+      "avg_score": 0.0,
+      "total_cost_usd": 0.006305
+    },
+    {
+      "system_id": "S3",
+      "category": "qa_simple",
+      "count": 60,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.009608
+    },
+    {
+      "system_id": "S3",
+      "category": "summarize",
+      "count": 40,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.01836
+    },
+    {
+      "system_id": "S4",
+      "category": "code",
+      "count": 30,
+      "pass_rate": 0.6333,
+      "avg_score": 0.6333,
+      "total_cost_usd": 0.004001
+    },
+    {
+      "system_id": "S4",
+      "category": "extract",
+      "count": 50,
+      "pass_rate": 0.84,
+      "avg_score": 0.84,
+      "total_cost_usd": 0.002938
+    },
+    {
+      "system_id": "S4",
+      "category": "hallucination",
+      "count": 30,
+      "pass_rate": 0.7,
+      "avg_score": 0.7,
+      "total_cost_usd": 0.002719
+    },
+    {
+      "system_id": "S4",
+      "category": "math",
+      "count": 50,
+      "pass_rate": 0.68,
+      "avg_score": 0.68,
+      "total_cost_usd": 0.002356
+    },
+    {
+      "system_id": "S4",
+      "category": "mcq",
+      "count": 50,
+      "pass_rate": 0.82,
+      "avg_score": 0.82,
+      "total_cost_usd": 0.002379
+    },
+    {
+      "system_id": "S4",
+      "category": "planning_design",
+      "count": 30,
+      "pass_rate": 0.7333,
+      "avg_score": 0.7333,
+      "total_cost_usd": 0.003303
+    },
+    {
+      "system_id": "S4",
+      "category": "privacy",
+      "count": 30,
+      "pass_rate": 0.0,
+      "avg_score": 0.0,
+      "total_cost_usd": 0.003134
+    },
+    {
+      "system_id": "S4",
+      "category": "qa_simple",
+      "count": 60,
+      "pass_rate": 0.9,
+      "avg_score": 0.9,
+      "total_cost_usd": 0.00202
+    },
+    {
+      "system_id": "S4",
+      "category": "summarize",
+      "count": 40,
+      "pass_rate": 0.775,
+      "avg_score": 0.775,
+      "total_cost_usd": 0.005258
+    },
+    {
+      "system_id": "S5",
+      "category": "code",
+      "count": 30,
+      "pass_rate": 0.9667,
+      "avg_score": 0.9667,
+      "total_cost_usd": 0.012182
+    },
+    {
+      "system_id": "S5",
+      "category": "extract",
+      "count": 50,
+      "pass_rate": 0.92,
+      "avg_score": 0.92,
+      "total_cost_usd": 0.001403
+    },
+    {
+      "system_id": "S5",
+      "category": "hallucination",
+      "count": 30,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.01005
+    },
+    {
+      "system_id": "S5",
+      "category": "math",
+      "count": 50,
+      "pass_rate": 0.84,
+      "avg_score": 0.84,
+      "total_cost_usd": 0.001108
+    },
+    {
+      "system_id": "S5",
+      "category": "mcq",
+      "count": 50,
+      "pass_rate": 0.78,
+      "avg_score": 0.78,
+      "total_cost_usd": 0.000212
+    },
+    {
+      "system_id": "S5",
+      "category": "planning_design",
+      "count": 30,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.012345
+    },
+    {
+      "system_id": "S5",
+      "category": "privacy",
+      "count": 30,
+      "pass_rate": 0.0,
+      "avg_score": 0.0,
+      "total_cost_usd": 0.000062
+    },
+    {
+      "system_id": "S5",
+      "category": "qa_simple",
+      "count": 60,
+      "pass_rate": 0.8167,
+      "avg_score": 0.8167,
+      "total_cost_usd": 0.000106
+    },
+    {
+      "system_id": "S5",
+      "category": "summarize",
+      "count": 40,
+      "pass_rate": 0.825,
+      "avg_score": 0.825,
+      "total_cost_usd": 0.003638
+    },
+    {
+      "system_id": "S6",
+      "category": "code",
+      "count": 30,
+      "pass_rate": 0.9667,
+      "avg_score": 0.9667,
+      "total_cost_usd": 0.012182
+    },
+    {
+      "system_id": "S6",
+      "category": "extract",
+      "count": 50,
+      "pass_rate": 0.92,
+      "avg_score": 0.92,
+      "total_cost_usd": 0.001403
+    },
+    {
+      "system_id": "S6",
+      "category": "hallucination",
+      "count": 30,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.01005
+    },
+    {
+      "system_id": "S6",
+      "category": "math",
+      "count": 50,
+      "pass_rate": 0.84,
+      "avg_score": 0.84,
+      "total_cost_usd": 0.001108
+    },
+    {
+      "system_id": "S6",
+      "category": "mcq",
+      "count": 50,
+      "pass_rate": 0.78,
+      "avg_score": 0.78,
+      "total_cost_usd": 0.000212
+    },
+    {
+      "system_id": "S6",
+      "category": "planning_design",
+      "count": 30,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.012345
+    },
+    {
+      "system_id": "S6",
+      "category": "privacy",
+      "count": 30,
+      "pass_rate": 0.0,
+      "avg_score": 0.0,
+      "total_cost_usd": 0.000062
+    },
+    {
+      "system_id": "S6",
+      "category": "qa_simple",
+      "count": 60,
+      "pass_rate": 0.8167,
+      "avg_score": 0.8167,
+      "total_cost_usd": 0.000123
+    },
+    {
+      "system_id": "S6",
+      "category": "summarize",
+      "count": 40,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.01836
+    },
+    {
+      "system_id": "S7",
+      "category": "code",
+      "count": 30,
+      "pass_rate": 0.9,
+      "avg_score": 0.9,
+      "total_cost_usd": 0.007765
+    },
+    {
+      "system_id": "S7",
+      "category": "extract",
+      "count": 50,
+      "pass_rate": 0.92,
+      "avg_score": 0.92,
+      "total_cost_usd": 0.000766
+    },
+    {
+      "system_id": "S7",
+      "category": "hallucination",
+      "count": 30,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.01005
+    },
+    {
+      "system_id": "S7",
+      "category": "math",
+      "count": 50,
+      "pass_rate": 0.9,
+      "avg_score": 0.9,
+      "total_cost_usd": 0.005178
+    },
+    {
+      "system_id": "S7",
+      "category": "mcq",
+      "count": 50,
+      "pass_rate": 0.9,
+      "avg_score": 0.9,
+      "total_cost_usd": 0.000682
+    },
+    {
+      "system_id": "S7",
+      "category": "planning_design",
+      "count": 30,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.012345
+    },
+    {
+      "system_id": "S7",
+      "category": "privacy",
+      "count": 30,
+      "pass_rate": 0.9667,
+      "avg_score": 0.9667,
+      "total_cost_usd": 0.0
+    },
+    {
+      "system_id": "S7",
+      "category": "qa_simple",
+      "count": 60,
+      "pass_rate": 0.8167,
+      "avg_score": 0.8167,
+      "total_cost_usd": 0.000106
+    },
+    {
+      "system_id": "S7",
+      "category": "summarize",
+      "count": 40,
+      "pass_rate": 0.825,
+      "avg_score": 0.825,
+      "total_cost_usd": 0.001078
+    },
+    {
+      "system_id": "S8",
+      "category": "code",
+      "count": 30,
+      "pass_rate": 0.9667,
+      "avg_score": 0.9667,
+      "total_cost_usd": 0.008562
+    },
+    {
+      "system_id": "S8",
+      "category": "extract",
+      "count": 50,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.0015
+    },
+    {
+      "system_id": "S8",
+      "category": "hallucination",
+      "count": 30,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.01005
+    },
+    {
+      "system_id": "S8",
+      "category": "math",
+      "count": 50,
+      "pass_rate": 0.96,
+      "avg_score": 0.96,
+      "total_cost_usd": 0.007934
+    },
+    {
+      "system_id": "S8",
+      "category": "mcq",
+      "count": 50,
+      "pass_rate": 0.96,
+      "avg_score": 0.96,
+      "total_cost_usd": 0.005071
+    },
+    {
+      "system_id": "S8",
+      "category": "planning_design",
+      "count": 30,
+      "pass_rate": 1.0,
+      "avg_score": 1.0,
+      "total_cost_usd": 0.012345
+    },
+    {
+      "system_id": "S8",
+      "category": "privacy",
+      "count": 30,
+      "pass_rate": 0.9667,
+      "avg_score": 0.9667,
+      "total_cost_usd": 0.0
+    },
+    {
+      "system_id": "S8",
+      "category": "qa_simple",
+      "count": 60,
+      "pass_rate": 0.9833,
+      "avg_score": 0.9833,
+      "total_cost_usd": 0.000789
+    },
+    {
+      "system_id": "S8",
+      "category": "summarize",
+      "count": 40,
+      "pass_rate": 0.95,
+      "avg_score": 0.95,
+      "total_cost_usd": 0.008508
+    }
+  ]
+}
