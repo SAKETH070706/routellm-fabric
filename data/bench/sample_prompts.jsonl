@@ -1,0 +1,6 @@
+{"item_id": "bench-math-1", "task_class": "math", "bucket": "arithmetic", "prompt": "Compute 18 * 24 and provide the final answer.", "expected_answer": "432"}
+{"item_id": "bench-math-2", "task_class": "math", "bucket": "word_problem", "prompt": "A store sells 3 notebooks for 4 dollars each and a pen for 2 dollars. What is the total cost in dollars?", "expected_answer": "14"}
+{"item_id": "bench-mcq-1", "task_class": "mcq", "bucket": "science", "prompt": "Which planet is closest to the Sun? A) Venus B) Mercury C) Mars D) Earth", "expected_choice": "B"}
+{"item_id": "bench-mcq-2", "task_class": "mcq", "bucket": "cs", "prompt": "Which data structure operates in FIFO order? A) Stack B) Binary Tree C) Queue D) Graph", "expected_choice": "C"}
+{"item_id": "bench-json-1", "task_class": "json", "bucket": "extraction", "prompt": "Return a JSON object with keys city and country for Tokyo, Japan.", "required_keys": ["city", "country"]}
+{"item_id": "bench-code-1", "task_class": "code", "bucket": "python", "prompt": "Write a Python function is_even(n: int) -> bool returning True if n is even.", "test_code": "assert is_even(4) is True\nassert is_even(7) is False"}

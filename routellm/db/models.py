@@ -71,6 +71,8 @@ class ApiKey(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
+    __table_args__ = (Index("ix_api_keys_prefix", "prefix"),)
+
 
 class User(Base):
     __tablename__ = "users"
@@ -239,11 +241,14 @@ class AuditLedgerRecord(Base):
     ts: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+    tenant_id: Mapped[str | None] = mapped_column(Text, nullable=True)
     actor: Mapped[str] = mapped_column(Text, nullable=False)
     event: Mapped[str] = mapped_column(Text, nullable=False)
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     prev_hash: Mapped[str] = mapped_column(Text, nullable=False)
     hash: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+
+    __table_args__ = (Index("ix_audit_ledger_tenant_ts", "tenant_id", "ts"),)
 
 
 class BenchmarkRunRecord(Base):
