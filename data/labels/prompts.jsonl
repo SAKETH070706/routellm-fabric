@@ -1,0 +1,440 @@
+{"prompt": "What is Python?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is Python? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Who invented the World Wide Web?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Who invented the World Wide Web? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is the capital of Japan?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is the capital of Japan? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "When was the HTTP/2 protocol standardized?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "When was the HTTP/2 protocol standardized? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What does ACID stand for in databases?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What does ACID stand for in databases? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Which planet is closest to the Sun?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Which planet is closest to the Sun? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is the default port for HTTPS?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is the default port for HTTPS? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Define idempotency in REST APIs.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Define idempotency in REST APIs. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is a hash table?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is a hash table? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Name three HTTP status codes for client errors.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Name three HTTP status codes for client errors. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is the boiling point of water at sea level?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is the boiling point of water at sea level? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What does DNS stand for?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What does DNS stand for? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is the difference between RAM and ROM?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is the difference between RAM and ROM? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Who wrote the book Clean Code?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Who wrote the book Clean Code? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is a primary key in SQL?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is a primary key in SQL? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What year was Git first released?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What year was Git first released? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is TLS used for?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is TLS used for? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Define recursion in one sentence.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Define recursion in one sentence. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is an environment variable?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "What is an environment variable? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Which data structure uses LIFO ordering?", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Which data structure uses LIFO ordering? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "question_answering", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain microservices architecture with an example.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain microservices architecture with an example. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How does TCP three-way handshake work?", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How does TCP three-way handshake work? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain how garbage collection works in Python.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain how garbage collection works in Python. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Walk me through how a CDN speeds up web requests.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Walk me through how a CDN speeds up web requests. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Describe how OAuth2 authorization code flow operates.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Describe how OAuth2 authorization code flow operates. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain the intuition behind cosine similarity.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain the intuition behind cosine similarity. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How do B-trees speed up database index lookups?", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How do B-trees speed up database index lookups? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain eventual consistency in distributed systems.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain eventual consistency in distributed systems. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How does a circuit breaker prevent cascading failures?", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How does a circuit breaker prevent cascading failures? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Describe how JWT signatures are verified.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Describe how JWT signatures are verified. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain dependency injection with a brief example.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain dependency injection with a brief example. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How does virtual memory map addresses?", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How does virtual memory map addresses? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain the role of a reverse proxy in production.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain the role of a reverse proxy in production. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Walk me through how TF-IDF scores terms in a document.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Walk me through how TF-IDF scores terms in a document. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How does rate limiting with a token bucket work?", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How does rate limiting with a token bucket work? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain why immutability helps concurrent programs.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain why immutability helps concurrent programs. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Describe how TLS certificates establish trust.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Describe how TLS certificates establish trust. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain what a bloom filter is used for.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain what a bloom filter is used for. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How do async event loops handle I/O concurrency?", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "How do async event loops handle I/O concurrency? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain the difference between symmetric and asymmetric encryption.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Explain the difference between symmetric and asymmetric encryption. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "explanation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a Python function to implement binary search on a sorted list.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a Python function to implement binary search on a sorted list. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Debug this SQL query that returns duplicate rows on join.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Debug this SQL query that returns duplicate rows on join. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Implement an async FastAPI endpoint with Pydantic v2 validation.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Implement an async FastAPI endpoint with Pydantic v2 validation. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Refactor a nested loop in Python into a clean dictionary lookup.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Refactor a nested loop in Python into a clean dictionary lookup. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write pytest unit tests for an LRU cache class.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write pytest unit tests for an LRU cache class. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Create a TypeScript interface and React hook for debounced search.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Create a TypeScript interface and React hook for debounced search. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a Python regex to validate semantic version strings.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a Python regex to validate semantic version strings. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Implement topological sort for a directed acyclic graph in Python.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Implement topological sort for a directed acyclic graph in Python. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Fix the race condition in this asyncio worker pool snippet.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Fix the race condition in this asyncio worker pool snippet. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a Dockerfile for a multi-stage Python 3.11 FastAPI service.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a Dockerfile for a multi-stage Python 3.11 FastAPI service. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Implement merge sort in JavaScript with O(n log n) complexity.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Implement merge sort in JavaScript with O(n log n) complexity. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a SQL window function query to compute rolling 7-day totals.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a SQL window function query to compute rolling 7-day totals. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Create a Python context manager that measures elapsed milliseconds.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Create a Python context manager that measures elapsed milliseconds. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Debug why this mypy strict check fails on generic Protocol.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Debug why this mypy strict check fails on generic Protocol. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a bash script to rotate compressed log files safely.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a bash script to rotate compressed log files safely. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Implement a thread-safe singleton configuration loader in Python.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Implement a thread-safe singleton configuration loader in Python. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a pandas pipeline to deduplicate and aggregate clickstream events.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a pandas pipeline to deduplicate and aggregate clickstream events. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Create a Pydantic validator that rejects negative budgets.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Create a Pydantic validator that rejects negative budgets. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a Python decorator for exponential backoff retries.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a Python decorator for exponential backoff retries. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Implement an in-memory trie for prefix autocomplete in Python.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Implement an in-memory trie for prefix autocomplete in Python. Keep it clear and accurate.", "task_class": "code", "intent": "coding", "needs_tool": [], "small_ok": 0}
+{"prompt": "Summarize the key takeaways from this quarterly engineering update.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Summarize the key takeaways from this quarterly engineering update. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide a three-bullet TL;DR of the following incident postmortem.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide a three-bullet TL;DR of the following incident postmortem. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Condense these meeting notes into action items and owners.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Condense these meeting notes into action items and owners. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write an executive summary of our cloud migration proposal.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write an executive summary of our cloud migration proposal. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Summarize the main arguments in this architecture review.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Summarize the main arguments in this architecture review. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Give a brief overview of the release changelog below.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Give a brief overview of the release changelog below. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Recap the customer feedback themes into two short paragraphs.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Recap the customer feedback themes into two short paragraphs. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Summarize this research abstract for a non-technical stakeholder.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Summarize this research abstract for a non-technical stakeholder. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Condense this onboarding guide into five essential steps.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Condense this onboarding guide into five essential steps. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide a concise summary of the SLA changes in this contract.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide a concise summary of the SLA changes in this contract. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "TL;DR the security bulletin on dependency patching.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "TL;DR the security bulletin on dependency patching. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Summarize the pros and cons mentioned in this RFC draft.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Summarize the pros and cons mentioned in this RFC draft. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a short summary of the sprint retrospective outcomes.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a short summary of the sprint retrospective outcomes. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Condense this product spec into one paragraph.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Condense this product spec into one paragraph. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Summarize the benchmark findings below without losing metrics.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Summarize the benchmark findings below without losing metrics. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Give key takeaways from the database failover drill report.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Give key takeaways from the database failover drill report. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Recap the API deprecation timeline in three bullet points.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Recap the API deprecation timeline in three bullet points. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Summarize this user interview transcript concisely.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Summarize this user interview transcript concisely. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide an executive summary of monthly inference spend.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide an executive summary of monthly inference spend. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Condense the troubleshooting runbook into a quick checklist.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Condense the troubleshooting runbook into a quick checklist. Keep it clear and accurate.", "task_class": "summarize", "intent": "summarization", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Good morning, how can I help you today?' to Spanish.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Good morning, how can I help you today?' to Spanish. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate this onboarding welcome message into French.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate this onboarding welcome message into French. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide a German translation of the privacy notice below.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide a German translation of the privacy notice below. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate the following error message into Hindi.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate the following error message into Hindi. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Your request has been processed' to Japanese.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Your request has been processed' to Japanese. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Convert this customer support reply from English to Portuguese.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Convert this customer support reply from English to Portuguese. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate these UI button labels into Italian.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate these UI button labels into Italian. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'System maintenance starts at midnight' to Spanish.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'System maintenance starts at midnight' to Spanish. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide a Hindi translation for 'Please verify your account'.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide a Hindi translation for 'Please verify your account'. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate this product description from English to German.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate this product description from English to German. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Connection timed out, please retry' into French.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Connection timed out, please retry' into French. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate this short thank-you email into Chinese.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate this short thank-you email into Chinese. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Convert the following English FAQ answer into Telugu.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Convert the following English FAQ answer into Telugu. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Access denied due to policy' to Japanese.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Access denied due to policy' to Japanese. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate this release announcement paragraph to Korean.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate this release announcement paragraph to Korean. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Download the monthly invoice' into Spanish.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Download the monthly invoice' into Spanish. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide a French translation for 'Service temporarily unavailable'.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Provide a French translation for 'Service temporarily unavailable'. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate this short greeting into Tamil.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate this short greeting into Tamil. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Password updated successfully' to German.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate 'Password updated successfully' to German. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate the following help-center tip into Arabic.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Translate the following help-center tip into Arabic. Keep it clear and accurate.", "task_class": "rewrite", "intent": "translation", "needs_tool": [], "small_ok": 1}
+{"prompt": "Design a scalable distributed banking system with high availability.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Design a scalable distributed banking system with high availability. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Compare and contrast Kafka vs Redis Streams for audit event ingestion.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Compare and contrast Kafka vs Redis Streams for audit event ingestion. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze the trade-offs between strong consistency and low latency in multi-region DBs.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze the trade-offs between strong consistency and low latency in multi-region DBs. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Prove why comparison-based sorting has an O(n log n) lower bound.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Prove why comparison-based sorting has an O(n log n) lower bound. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Evaluate three strategies for mitigating cascading microservices outages.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Evaluate three strategies for mitigating cascading microservices outages. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Design a multi-tenant rate limiting and budget reservation architecture.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Design a multi-tenant rate limiting and budget reservation architecture. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Derive the time and space complexity of dynamic programming on edit distance.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Derive the time and space complexity of dynamic programming on edit distance. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Compare monolithic modular architectures vs microservices for a 6-person team.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Compare monolithic modular architectures vs microservices for a 6-person team. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze root causes of tail latency spikes in connection-pooled HTTP gateways.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze root causes of tail latency spikes in connection-pooled HTTP gateways. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Design a zero-downtime schema migration plan for a 500M-row table.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Design a zero-downtime schema migration plan for a 500M-row table. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Evaluate trade-offs between semantic caching and strict exact-match caching.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Evaluate trade-offs between semantic caching and strict exact-match caching. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Reason through why circuit breakers need a single-probe half-open state.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Reason through why circuit breakers need a single-probe half-open state. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Compare Beta posterior Thompson sampling vs epsilon-greedy for model routing.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Compare Beta posterior Thompson sampling vs epsilon-greedy for model routing. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Design an end-to-end prompt injection defense pipeline with least privilege.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Design an end-to-end prompt injection defense pipeline with least privilege. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze how CAP theorem constraints apply to distributed budget ledgers.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze how CAP theorem constraints apply to distributed budget ledgers. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Evaluate the failure modes of naive LLM-as-a-judge self-preference bias.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Evaluate the failure modes of naive LLM-as-a-judge self-preference bias. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Design a fault-tolerant job queue with idempotent retries and dead-lettering.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Design a fault-tolerant job queue with idempotent retries and dead-lettering. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Compare BM25 lexical retrieval vs dense vector embeddings for technical docs.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Compare BM25 lexical retrieval vs dense vector embeddings for technical docs. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze the trade-offs of synchronous quality gates vs async human feedback.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze the trade-offs of synchronous quality gates vs async human feedback. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Derive a cost-saving formula comparing tiered routing against an always-large baseline.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Derive a cost-saving formula comparing tiered routing against an always-large baseline. Keep it clear and accurate.", "task_class": "reasoning", "intent": "reasoning", "needs_tool": [], "small_ok": 0}
+{"prompt": "Write a short poem about a reliable server humming through the night.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a short poem about a reliable server humming through the night. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a haiku about clean code and passing tests.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a haiku about clean code and passing tests. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Compose a warm welcome email for new beta developers.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Compose a warm welcome email for new beta developers. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a creative short story about an AI router saving cloud costs.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a creative short story about an AI router saving cloud costs. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Brainstorm ten catchy taglines for a developer observability tool.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Brainstorm ten catchy taglines for a developer observability tool. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a dialogue between two engineers debating tabs versus spaces.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a dialogue between two engineers debating tabs versus spaces. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Compose an engaging launch blog post opening for a routing gateway.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Compose an engaging launch blog post opening for a routing gateway. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a metaphor explaining circuit breakers to high school students.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a metaphor explaining circuit breakers to high school students. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Draft a concise cover letter for a backend Python role.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Draft a concise cover letter for a backend Python role. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a motivational team kickoff message before a hackathon.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a motivational team kickoff message before a hackathon. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Compose three playful 404 error page messages.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Compose three playful 404 error page messages. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a short fictional diary entry from a packet traveling the internet.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a short fictional diary entry from a packet traveling the internet. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Brainstorm five creative names for an intelligent caching service.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Brainstorm five creative names for an intelligent caching service. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a poem contrasting latency and accuracy.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a poem contrasting latency and accuracy. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Compose a polite apology note for scheduled maintenance.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Compose a polite apology note for scheduled maintenance. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a crisp product tagline for zero-trust AI governance.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a crisp product tagline for zero-trust AI governance. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Draft an inspiring closing paragraph for a keynote speech on AI safety.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Draft an inspiring closing paragraph for a keynote speech on AI safety. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a short sci-fi scene where a ship's computer optimizes fuel.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a short sci-fi scene where a ship's computer optimizes fuel. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Compose a celebratory release note for shipping version 1.0.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Compose a celebratory release note for shipping version 1.0. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a lighthearted limerick about debugging a missing semicolon.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Write a lighthearted limerick about debugging a missing semicolon. Keep it clear and accurate.", "task_class": "rewrite", "intent": "creative_writing", "needs_tool": [], "small_ok": 1}
+{"prompt": "Extract the company name, date, and total amount into JSON from this invoice.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Extract the company name, date, and total amount into JSON from this invoice. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze this CSV of request latencies and compute p50, p95, and outliers.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze this CSV of request latencies and compute p50, p95, and outliers. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Parse these Nginx access logs to find the top five 5xx endpoints.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Parse these Nginx access logs to find the top five 5xx endpoints. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Extract structured entity fields from this support ticket text.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Extract structured entity fields from this support ticket text. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze the correlation between prompt length and token cost in this table.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze the correlation between prompt length and token cost in this table. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Aggregate monthly spend per tenant from the following JSON records.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Aggregate monthly spend per tenant from the following JSON records. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Detect anomalies in this hourly traffic metrics dataset.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Detect anomalies in this hourly traffic metrics dataset. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Parse this stack trace JSON and extract error code, module, and line number.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Parse this stack trace JSON and extract error code, module, and line number. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Compute conversion rate trends across regions from this dataset.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Compute conversion rate trends across regions from this dataset. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Extract all SLA deadlines and penalty clauses as structured JSON.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Extract all SLA deadlines and penalty clauses as structured JSON. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze this A/B test metrics table for statistically significant lift.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze this A/B test metrics table for statistically significant lift. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Classify these customer tickets into billing, bug, or feature request JSON.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Classify these customer tickets into billing, bug, or feature request JSON. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Extract product SKU, quantity, and unit price from this order text.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Extract product SKU, quantity, and unit price from this order text. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze weekly churn KPIs and highlight the steepest drop segment.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze weekly churn KPIs and highlight the steepest drop segment. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Parse these Prometheus scrape metrics and summarize memory growth.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Parse these Prometheus scrape metrics and summarize memory growth. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Extract key-value configuration parameters from this unstructured note.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Extract key-value configuration parameters from this unstructured note. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze error rate spikes across availability zones in this log table.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Analyze error rate spikes across availability zones in this log table. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Convert this Markdown table of model benchmarks into normalized JSON.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Convert this Markdown table of model benchmarks into normalized JSON. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Identify seasonal patterns in this daily API call volume dataset.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Identify seasonal patterns in this daily API call volume dataset. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Extract sender, topic, and priority level from these email headers.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "Extract sender, topic, and priority level from these email headers. Keep it clear and accurate.", "task_class": "extract", "intent": "data_analysis", "needs_tool": [], "small_ok": 0}
+{"prompt": "6 * 7", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: 6 * 7", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Calculate (125 * 8) / 5", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Calculate (125 * 8) / 5", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "What is 2^10 + 15?", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: What is 2^10 + 15?", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Compute sqrt(144) + 3 * 9", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Compute sqrt(144) + 3 * 9", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Evaluate 1024 / 16 - 4", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Evaluate 1024 / 16 - 4", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Calculate 18.5 * 4.2", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Calculate 18.5 * 4.2", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "What is 999 % 17?", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: What is 999 % 17?", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Compute (45 + 55) * 12", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Compute (45 + 55) * 12", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Calculate 3 ** 5 - 43", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Calculate 3 ** 5 - 43", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Evaluate 2500 * 0.15", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Evaluate 2500 * 0.15", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "What is (80 - 32) * 5 / 9?", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: What is (80 - 32) * 5 / 9?", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Compute 12 * 12 + 5 * 5", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Compute 12 * 12 + 5 * 5", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Calculate 1000000 / 250", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Calculate 1000000 / 250", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "What is 7.5 + 2.25 * 4?", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: What is 7.5 + 2.25 * 4?", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Evaluate (3 + 5) ** 2", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Evaluate (3 + 5) ** 2", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Compute abs(-42) + round(3.7)", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Compute abs(-42) + round(3.7)", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Calculate 512 // 9", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Calculate 512 // 9", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "What is 150 * 24 - 600?", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: What is 150 * 24 - 600?", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Evaluate sqrt(625) * 4", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Evaluate sqrt(625) * 4", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Compute 2 * pi * 10", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Please compute: Compute 2 * pi * 10", "task_class": "math", "intent": "calculation", "needs_tool": ["calculator"], "small_ok": 1}
+{"prompt": "Search the knowledge base for privacy policy classes.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search the knowledge base for privacy policy classes. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "According to our docs, how does RouteLLM handle RESTRICTED requests?", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "According to our docs, how does RouteLLM handle RESTRICTED requests? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Look up in the documentation how the semantic cache handles PII.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Look up in the documentation how the semantic cache handles PII. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Find in the knowledge base how circuit breakers recover from open state.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Find in the knowledge base how circuit breakers recover from open state. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search local docs for the AST calculator safety rules.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search local docs for the AST calculator safety rules. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "According to the docs, what hard filters does PolicyRouter enforce?", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "According to the docs, what hard filters does PolicyRouter enforce? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Look up in the KB how lateral vs upward fallback works.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Look up in the KB how lateral vs upward fallback works. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search the knowledge base for SENSITIVE data redaction rules.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search the knowledge base for SENSITIVE data redaction rules. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Find in our documentation which task classes are excluded from cache.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Find in our documentation which task classes are excluded from cache. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search the docs for RouteLLM model tiers S, M, L, and local.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search the docs for RouteLLM model tiers S, M, L, and local. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Look up in the handbook how Aadhaar numbers are classified.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Look up in the handbook how Aadhaar numbers are classified. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Find in the documentation how TF-IDF knowledge search scores chunks.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Find in the documentation how TF-IDF knowledge search scores chunks. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search local docs for per-tenant cache isolation guarantees.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search local docs for per-tenant cache isolation guarantees. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "According to the runbook, how long does an open circuit breaker wait?", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "According to the runbook, how long does an open circuit breaker wait? Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Look up in the KB what happens when Redis is unavailable.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Look up in the KB what happens when Redis is unavailable. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search the docs for H1 through H6 routing filter definitions.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search the docs for H1 through H6 routing filter definitions. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Find in the knowledge base how untrusted tool outputs are delimited.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Find in the knowledge base how untrusted tool outputs are delimited. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search our documentation for weighted utility routing formula.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search our documentation for weighted utility routing formula. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Look up in the docs what error code is returned on privacy block.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Look up in the docs what error code is returned on privacy block. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search the knowledge base for M3 exact cache SHA-256 behavior.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Search the knowledge base for M3 exact cache SHA-256 behavior. Keep it clear and accurate.", "task_class": "qa_simple", "intent": "document_search", "needs_tool": ["kb_retrieval"], "small_ok": 1}
+{"prompt": "Hello! How are you doing today?", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Hello! How are you doing today? Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Hi there, ready to help with some tasks.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Hi there, ready to help with some tasks. Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Good morning!", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Good morning! Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Thanks for the quick assistance.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Thanks for the quick assistance. Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Hey, can we chat for a minute?", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Hey, can we chat for a minute? Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "That worked great, thank you!", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "That worked great, thank you! Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Nice to meet you.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Nice to meet you. Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Alright, sounds like a plan.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Alright, sounds like a plan. Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Got it, let us continue.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Got it, let us continue. Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Hope you are having a productive day!", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Hope you are having a productive day! Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Can you keep your answers concise from now on?", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Can you keep your answers concise from now on? Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Okay, let us move to the next item.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Okay, let us move to the next item. Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Greetings from the engineering team.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Greetings from the engineering team. Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Thank you very much for clarifying.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Thank you very much for clarifying. Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Awesome, appreciate the help!", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Awesome, appreciate the help! Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Hey there, what can you assist me with?", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Hey there, what can you assist me with? Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Sure, that makes sense to me.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Sure, that makes sense to me. Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Cool, talk to you shortly.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Cool, talk to you shortly. Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Good evening!", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Good evening! Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Understood, thank you.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}
+{"prompt": "Understood, thank you. Keep it clear and accurate.", "task_class": "chat", "intent": "general", "needs_tool": [], "small_ok": 1}

@@ -69,3 +69,18 @@ class AsyncBatchedWriter:
             self._task = None
         while not self._queue.empty():
             await self.flush()
+
+
+async def flush_ordered_records(session: Any, batch: list[Any]) -> None:
+    """Flush parent RequestRecord rows before dependent Decision/ModelCall rows."""
+    from routellm.db.models import RequestRecord
+
+    parents = [rec for rec in batch if isinstance(rec, RequestRecord)]
+    dependents = [rec for rec in batch if not isinstance(rec, RequestRecord)]
+    if parents:
+        session.add_all(parents)
+        await session.flush()
+    if dependents:
+        session.add_all(dependents)
+        await session.flush()
+    await session.commit()
