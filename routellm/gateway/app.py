@@ -85,6 +85,14 @@ def _parse_profile(model_name: str) -> PolicyProfile:
     return PolicyProfile.BALANCED
 
 
+def _sanitize_client_messages(messages: list[Message]) -> list[Message]:
+    """Downgrade client-supplied system/tool roles to user so InjectionDetector scans them."""
+    return [
+        Message(role="user", content=m.content) if m.role in ("system", "tool") else m
+        for m in messages
+    ]
+
+
 def create_app(
     config_dir: Path | str = Path("config"),
     guard: Guard | None = None,
@@ -199,7 +207,7 @@ def create_app(
         route_req = RouteRequest(
             request_id=req_id,
             tenant_id=tenant_id,
-            messages=body.messages,
+            messages=_sanitize_client_messages(body.messages),
             profile=_parse_profile(body.model),
             max_output_tokens=body.max_tokens,
             deadline_ms=x_routellm_deadline_ms,
@@ -230,7 +238,7 @@ def create_app(
         route_req = RouteRequest(
             request_id=req_id,
             tenant_id=tenant_id,
-            messages=body.messages,
+            messages=_sanitize_client_messages(body.messages),
             profile=_parse_profile(body.model),
             max_output_tokens=body.max_tokens,
             deadline_ms=None,
