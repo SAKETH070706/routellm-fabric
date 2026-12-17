@@ -26,10 +26,16 @@ from routellm.providers import (
     build_mock_control_router,
 )
 from routellm.security import (
+    ApiKeyService,
     AuditLedgerService,
+    JWTConfig,
+    JWTService,
     KeyRing,
+    PasswordHasher,
     RedisBudgetGuard,
     RedisPostgresTenantLoader,
+    RedisRateLimiter,
+    RefreshTokenStore,
     SecurityGuard,
     TextCipher,
     auth_router,
@@ -134,3 +140,16 @@ app = create_app(
         ledger_router,
     ],
 )
+
+app.state.config_store = _config_store
+app.state.password_hasher = PasswordHasher()
+if _session_factory is not None:
+    app.state.db_session_factory = _session_factory
+    app.state.api_key_service = ApiKeyService(_session_factory)
+    app.state.audit_ledger = _audit_ledger
+if _redis_client is not None:
+    app.state.login_rate_limiter = RedisRateLimiter(_redis_client)
+if os.environ.get("ROUTELLM_JWT_SECRET"):
+    _jwt_cfg = JWTConfig.from_env()
+    _refresh_store = RefreshTokenStore(_redis_client) if _redis_client is not None else None
+    app.state.jwt_service = JWTService(_jwt_cfg, refresh_store=_refresh_store)

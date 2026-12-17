@@ -240,3 +240,59 @@ def test_v1_dependencies_enforce_api_key() -> None:
 
     allowed = client.get("/v1/models", headers={"X-API-Key": "valid-key"})
     assert allowed.status_code == 200
+
+
+class _FailingAuditLedger:
+    async def append(
+        self,
+        *,
+        actor: str,
+        event: str,
+        payload: Any = None,
+        tenant_id: str | None = None,
+    ) -> None:
+        raise RuntimeError("audit db down")
+
+
+class _DenyReserveGuard(_RecordingGuard):
+    async def reserve(self, tenant_id: str, request_id: str, hop: int, usd: float) -> bool:
+        return False
+
+
+def test_audit_failure_fails_closed_per_i7() -> None:
+    client = TestClient(
+        create_app(config_dir=ROOT / "config", audit_ledger=_FailingAuditLedger())
+    )
+    resp = client.post(
+        "/v1/chat/completions",
+        json={"model": "auto", "messages": [{"role": "user", "content": "hi"}]},
+    )
+    assert resp.status_code == 503
+    assert resp.json()["error"]["code"] == "UNAVAILABLE"
+
+
+def test_budget_exhausted_emits_request_blocked_audit_event() -> None:
+    ledger = _RecordingAuditLedger()
+    client = TestClient(
+        create_app(
+            config_dir=ROOT / "config",
+            guard=_DenyReserveGuard(),
+            audit_ledger=ledger,
+        )
+    )
+    resp = client.post(
+        "/v1/chat/completions",
+        json={"model": "auto", "messages": [{"role": "user", "content": "hi"}]},
+    )
+    assert resp.status_code == 402
+    assert any(
+        ev == "request.blocked" and payload.get("code") == "BUDGET_EXHAUSTED"
+        for _, ev, payload in ledger.events
+    )
+
+
+def test_main_app_populates_m5_app_state() -> None:
+    from routellm.gateway.main import app as main_app
+
+    assert hasattr(main_app.state, "config_store")
+    assert hasattr(main_app.state, "password_hasher")

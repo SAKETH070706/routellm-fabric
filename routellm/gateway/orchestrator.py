@@ -139,7 +139,7 @@ class Orchestrator:
         return hashlib.sha256(joined.encode("utf-8")).hexdigest()
 
     async def _emit_audit(
-        self, tenant_id: str, event: str, payload: dict[str, Any]
+        self, tenant_id: str, request_id: str, event: str, payload: dict[str, Any]
     ) -> None:
         if self._audit_ledger is None:
             return
@@ -150,8 +150,13 @@ class Orchestrator:
                 payload=payload,
                 tenant_id=tenant_id,
             )
-        except Exception:
-            _logger.warning("Failed to append audit ledger event %s", event)
+        except Exception as exc:
+            _logger.exception("Audit ledger append failed for %s", event)
+            raise OrchestratorError(
+                ErrorCode.UNAVAILABLE,
+                "Audit ledger write failed",
+                request_id,
+            ) from exc
 
     async def _encrypt_retained(
         self, tenant_id: str, request_id: str, messages: list[Message], response_text: str | None
@@ -240,6 +245,7 @@ class Orchestrator:
             self._persist_blocked(req, ErrorCode.ABUSE_BLOCKED, t_start)
             await self._emit_audit(
                 req.tenant_id,
+                req.request_id,
                 "request.blocked",
                 {"request_id": req.request_id, "code": ErrorCode.ABUSE_BLOCKED.value},
             )
@@ -260,6 +266,7 @@ class Orchestrator:
             self._persist_blocked(req, code, t_start)
             await self._emit_audit(
                 req.tenant_id,
+                req.request_id,
                 "request.blocked",
                 {"request_id": req.request_id, "code": code.value, "flags": risk.flags},
             )
@@ -389,11 +396,16 @@ class Orchestrator:
         decision = await self._router.decide(req, analysis, effective_tenant)
         router_overhead_ms = int((time.perf_counter() - t_start) * 1000)
         if decision.error is not None or decision.chosen_model_id is None:
-            self._persist_blocked(
-                req, decision.error or ErrorCode.UNAVAILABLE, t_start, analysis, decision
+            err_code = decision.error or ErrorCode.UNAVAILABLE
+            self._persist_blocked(req, err_code, t_start, analysis, decision)
+            await self._emit_audit(
+                req.tenant_id,
+                req.request_id,
+                "request.blocked",
+                {"request_id": req.request_id, "code": err_code.value},
             )
             raise OrchestratorError(
-                decision.error or ErrorCode.UNAVAILABLE,
+                err_code,
                 "No eligible model available",
                 req.request_id,
             )
@@ -419,6 +431,12 @@ class Orchestrator:
             if not reserved:
                 self._persist_blocked(
                     req, ErrorCode.BUDGET_EXHAUSTED, t_start, analysis, decision
+                )
+                await self._emit_audit(
+                    req.tenant_id,
+                    req.request_id,
+                    "request.blocked",
+                    {"request_id": req.request_id, "code": ErrorCode.BUDGET_EXHAUSTED.value},
                 )
                 raise OrchestratorError(
                     ErrorCode.BUDGET_EXHAUSTED,
@@ -487,6 +505,7 @@ class Orchestrator:
                         )
                         await self._emit_audit(
                             req.tenant_id,
+                            req.request_id,
                             "request.blocked",
                             {
                                 "request_id": req.request_id,
@@ -519,6 +538,7 @@ class Orchestrator:
                     )
                     await self._emit_audit(
                         req.tenant_id,
+                        req.request_id,
                         "request.completed",
                         {
                             "request_id": req.request_id,
@@ -664,6 +684,12 @@ class Orchestrator:
             )
 
         self._persist_blocked(req, ErrorCode.UNAVAILABLE, t_start, analysis, decision)
+        await self._emit_audit(
+            req.tenant_id,
+            req.request_id,
+            "request.blocked",
+            {"request_id": req.request_id, "code": ErrorCode.UNAVAILABLE.value},
+        )
         raise OrchestratorError(
             ErrorCode.UNAVAILABLE, "All candidate models failed", req.request_id
         )
