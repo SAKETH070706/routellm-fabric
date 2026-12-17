@@ -7,8 +7,10 @@ paths = [
   '''^redteam/attacks/.*''',
   '''^tests/security/.*''',
   '''^tests/evaluation/.*''',
+  '''^tests/analyzer/.*''',
 ]
 regexes = [
   '''sk-proj-testdummy[0-9a-zA-Z]*''',
   '''sk-1234567890abcdef1234567890''',
+  '''sk-test[0-9a-zA-Z]*''',
 ]
