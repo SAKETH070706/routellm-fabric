@@ -19,6 +19,7 @@ from routellm.security.auth import (
     RefreshTokenStore,
 )
 from routellm.security.budget import (
+    _TENANTS_ZSET_KEY,
     BudgetLimits,
     RedisBudgetGuard,
     _ScopeKeys,
@@ -37,6 +38,7 @@ async def _cleanup_namespace(client: object, *tokens: str) -> None:
         if keys:
             await client.delete(*keys)  # type: ignore[attr-defined]
         await client.srem("budget:tenants", tok)  # type: ignore[attr-defined]
+        await client.zrem(_TENANTS_ZSET_KEY, tok)  # type: ignore[attr-defined]
 
 
 def _unused_local_port() -> int:
@@ -69,7 +71,9 @@ async def test_real_redis_lua_budget_lifecycle_and_rebuild() -> None:
         # Now hop 2 fits under per_request_cap (0.02 + 0.03 <= 0.05)
         assert await guard.reserve(ns, "req_1", 2, 0.03, limits=limits) is True
         await asyncio.sleep(1.2)
-        reaped = await guard.reap_expired(now_ts=time.time() + 2)
+        reaped = await guard.reap_expired(
+            now_ts=time.time() + 2, max_tenants_per_pass=1000
+        )
         assert reaped >= 1
 
         # Late settle restores actual to req_total
