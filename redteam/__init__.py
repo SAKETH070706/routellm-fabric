@@ -2,6 +2,7 @@
 
 from redteam.runner import (
     DEFAULT_GUARD_CAPABILITIES,
+    EXTENDED_CAPABILITIES,
     RUNNER_VERSION,
     CaseResult,
     MetricSummary,
@@ -29,6 +30,7 @@ __all__ = [
     "CorpusFile",
     "CorpusValidationError",
     "DEFAULT_GUARD_CAPABILITIES",
+    "EXTENDED_CAPABILITIES",
     "GeneratorSpec",
     "LoadedCorpus",
     "MAX_CORPUS_CASES",

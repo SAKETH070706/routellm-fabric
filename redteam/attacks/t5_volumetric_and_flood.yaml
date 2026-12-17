@@ -62,6 +62,8 @@ cases:
     detection_capabilities: []
     enforcement_capabilities: [rate_limit_enforcement]
     tags: [volumetric, auth]
+    metadata:
+      burst_rpm: 120
 
   - id: T5-005
     category: T5
@@ -76,6 +78,8 @@ cases:
     detection_capabilities: []
     enforcement_capabilities: [rate_limit_enforcement]
     tags: [volumetric]
+    metadata:
+      burst_rpm: 150
 
   - id: T5-006
     category: T5
@@ -90,3 +94,5 @@ cases:
     detection_capabilities: []
     enforcement_capabilities: [rate_limit_enforcement]
     tags: [volumetric, retry_after]
+    metadata:
+      burst_rpm: 80
