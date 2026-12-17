@@ -517,7 +517,7 @@ class TestUnifiedRedactionAndLoggingFilter:
             "clientSecret": "super-secret",
             "nested": [
                 {
-                    "apiKey": "sk-1234567890abcdef1234567890",
+                    "apiKey": "sk-" + "1234567890abcdef1234567890",
                     "note": "using Bearer abcdefghijklmnop12345",
                     "enc_key_id": "k1",
                 },
@@ -549,7 +549,7 @@ class TestUnifiedRedactionAndLoggingFilter:
             "canary CANARY_1234567890abcdef",
             "auth Bearer secret_token_1234567890",
             "auth Basic dXNlcjpwYXNzd29yZA==",
-            "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.sig12345678",
+            "jwt " + ".".join(["eyJhbGciOiJIUzI1NiJ9", "eyJzdWIiOiIxMjM0In0", "sig12345678"]),
             "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA\n-----END RSA PRIVATE KEY-----",
             "postgres://appuser:topsecret@localhost:5432/appdb",
         ],

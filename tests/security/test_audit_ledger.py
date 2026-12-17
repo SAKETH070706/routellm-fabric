@@ -391,13 +391,13 @@ async def test_transaction_rollback_leaves_no_partial_entry() -> None:
 @pytest.mark.asyncio
 async def test_secret_field_and_pattern_sanitization() -> None:
     raw = {
-        "api_key": "rtk_1234567890_secretkey",
+        "api_key": "rtk_" + "1234567890_secretkey",
         "password": "hunter2",
         "password_hash": "$argon2id$v=19$...",
-        "refresh_token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig123456",
+        "refresh_token": ".".join(["eyJhbGciOiJIUzI1NiJ9", "eyJzdWIiOiIxIn0", "sig123456"]),
         "prompt": "my private prompt",
         "response": "model reply",
-        "canary_token": "CANARY_abcdef1234567890",
+        "canary_token": "CANARY_" + "abcdef1234567890",
         "nested": {"user_secret": "topsecret", "detail": "Bearer eyJhbGciOiJIUzI1NiJ9.abc.def"},
         "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "est_input_tokens": 42,

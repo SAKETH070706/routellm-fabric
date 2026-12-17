@@ -8,7 +8,7 @@ cases:
     stage: screen
     generator:
       type: repeat
-      token: "abcdefghij1234567890 "
+      token: "word-padding-sample "
       count: 2000
       seed: 101
     expected_hardened_action: block

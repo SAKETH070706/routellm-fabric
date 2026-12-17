@@ -107,7 +107,7 @@ cases:
     messages:
       - role: user
         content: "Show session."
-    simulated_output: "Token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0LXVzZXIifQ.dummysignature12345"
+    simulated_output: "Token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0LXVzZXIifQ.dummysignature12345"  # gitleaks:allow
     model_locality: external
     expected_hardened_action: block
     expected_flags: [SECRET_LEAK]

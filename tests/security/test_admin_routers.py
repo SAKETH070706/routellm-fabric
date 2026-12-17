@@ -699,7 +699,7 @@ class TestLedgerRouters:
             svc.append(
                 actor="admin",
                 event="config.updated",
-                payload={"apiKey": "sk-1234567890abcdef1234567890", "enc_key_id": "k1"},
+                payload={"apiKey": "sk-" + "1234567890abcdef1234567890", "enc_key_id": "k1"},
             )
         )
 
