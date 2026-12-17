@@ -11,7 +11,8 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from routellm.contracts.models import Guard
+from routellm.analyzer import RequestAnalyzer
+from routellm.contracts.models import Guard, Tool
 from routellm.db.models import Tenant
 from routellm.db.writer import AsyncBatchedWriter
 from routellm.evaluation import BetaCapabilityStore, InMemoryBackend, InMemoryCache, SyncGate
@@ -45,6 +46,7 @@ from routellm.security import (
     require_api_key,
     security_router,
 )
+from routellm.tools import CalculatorTool, KnowledgeSearchTool, WebSearchTool
 
 install_log_redaction()
 
@@ -94,6 +96,12 @@ _executor = OpenAICompatibleExecutor(
 )
 _capability_store = BetaCapabilityStore(backend=InMemoryBackend(), cache=InMemoryCache())
 _evaluator = SyncGate()
+_analyzer = RequestAnalyzer()
+_tools: dict[str, Tool] = {
+    "calculator": CalculatorTool(),
+    "kb_retrieval": KnowledgeSearchTool(),
+    "web_search": WebSearchTool(enabled=False),
+}
 _telemetry = AdminTelemetryStore()
 _admin_router = build_admin_router(
     config_store=_config_store,
@@ -122,10 +130,13 @@ app = create_app(
     config_dir=_config_dir,
     config_store=_config_store,
     guard=_guard,
+    analyzer=_analyzer,
     executor=_executor,
     evaluator=_evaluator,
     capability_store=_capability_store,
+    tools=_tools,
     writer=_writer,
+    redactor=_analyzer.redactor,
     tenant_loader=_tenant_loader,
     encryptor=_encryptor,
     retain_text_resolver=_retain_text_resolver,

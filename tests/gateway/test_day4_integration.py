@@ -43,3 +43,25 @@ def test_day4_main_app_mounts_m2_m4_m5_and_admin_endpoints() -> None:
     bench_run = client.post("/admin/benchmarks/run")
     assert bench_run.status_code == 200
     assert len(client.get("/admin/benchmarks").json()) >= 1
+
+
+def test_main_app_uses_m3_analyzer_and_calculator_tool() -> None:
+    client = TestClient(app)
+    explain = client.post(
+        "/v1/route/explain",
+        json={"model": "auto", "messages": [{"role": "user", "content": "What is 18 * 24?"}]},
+    )
+    assert explain.status_code == 200
+    analysis = explain.json()["analysis"]
+    assert analysis["analyzer_version"] != "stub-v1"
+    assert analysis["features"]["has_math"] is True
+
+    chat = client.post(
+        "/v1/chat/completions",
+        json={"model": "auto", "messages": [{"role": "user", "content": "18 * 24"}]},
+    )
+    assert chat.status_code == 200
+    body = chat.json()
+    assert "432" in body["choices"][0]["message"]["content"]
+    assert body["x_routellm"]["tools_used"] == ["calculator"]
+    assert body["x_routellm"]["cost_usd"] == 0.0
