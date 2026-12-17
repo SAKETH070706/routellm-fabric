@@ -111,6 +111,7 @@ class Orchestrator:
         encryptor: TextEncryptor | None = None,
         retain_text_resolver: Callable[[str], Awaitable[bool]] | None = None,
         audit_ledger: AuditLogger | None = None,
+        telemetry_hook: Callable[[dict[str, Any], dict[str, Any] | None], None] | None = None,
     ) -> None:
         self._config_store = config_store
         self._guard = guard
@@ -125,6 +126,7 @@ class Orchestrator:
         self._encryptor = encryptor
         self._retain_text_resolver = retain_text_resolver
         self._audit_ledger = audit_ledger
+        self._telemetry_hook = telemetry_hook
 
     async def explain(
         self, req: RouteRequest, tenant: TenantState
@@ -178,6 +180,57 @@ class Orchestrator:
             retain_text=should_retain,
         )
         return pair.prompt_enc, pair.response_enc, pair.enc_key_id
+
+    def _record_telemetry(
+        self,
+        *,
+        req: RouteRequest,
+        analysis: AnalysisResult,
+        status: str,
+        model_id: str | None,
+        tier: str | None,
+        hops: int,
+        cost_usd: float,
+        baseline_cost_usd: float,
+        latency_ms: int,
+        router_overhead_ms: int,
+        flags: list[str],
+        tools_used: list[str],
+        decision: RouteDecision | None = None,
+    ) -> None:
+        if self._telemetry_hook is None:
+            return
+        item = {
+            "id": req.request_id,
+            "tenant_id": req.tenant_id,
+            "created_at": datetime.now(UTC).isoformat(),
+            "profile": req.profile.value,
+            "task_class": analysis.task_class.value,
+            "intent": analysis.intent,
+            "difficulty": analysis.difficulty,
+            "privacy_class": analysis.privacy.value,
+            "est_input_tokens": analysis.features.est_input_tokens,
+            "status": status,
+            "error_code": None,
+            "final_model_id": model_id,
+            "tier": tier,
+            "hops": hops,
+            "cache_hit": False,
+            "cost_usd": round(cost_usd, 8),
+            "baseline_cost_usd": round(baseline_cost_usd, 8),
+            "savings_usd": round(baseline_cost_usd - cost_usd, 8),
+            "overhead_cost_usd": 0.0,
+            "latency_ms": latency_ms,
+            "router_overhead_ms": router_overhead_ms,
+            "flags": flags,
+            "tools_used": tools_used,
+            "prompt_preview": "",
+            "response_preview": "",
+        }
+        detail: dict[str, Any] = dict(item)
+        if decision is not None:
+            detail["decision"] = decision.model_dump()
+        self._telemetry_hook(item, detail)
 
     def _persist_blocked(
         self,
@@ -322,6 +375,20 @@ class Orchestrator:
                     and len(analysis.needs_tools) == 1
                 ):
                     total_latency = int((time.perf_counter() - t_start) * 1000)
+                    p_enc, r_enc, key_id = await self._encrypt_retained(
+                        req.tenant_id, req.request_id, req.messages, t_res.output
+                    )
+                    await self._emit_audit(
+                        req.tenant_id,
+                        req.request_id,
+                        "request.completed",
+                        {
+                            "request_id": req.request_id,
+                            "model_id": "tool:calculator",
+                            "hops": 0,
+                            "cost_usd": 0.0,
+                        },
+                    )
                     if self._writer is not None:
                         self._writer.enqueue(
                             RequestRecord(
@@ -342,6 +409,9 @@ class Orchestrator:
                                 router_overhead_ms=total_latency,
                                 flags=flags,
                                 prompt_sha256=prompt_sha,
+                                prompt_enc=p_enc,
+                                response_enc=r_enc,
+                                enc_key_id=key_id,
                             ),
                             DecisionRecord(
                                 id=f"dec_tool_{req.request_id}",
@@ -353,6 +423,20 @@ class Orchestrator:
                                 trace={"tool_skip_llm": "calculator"},
                             ),
                         )
+                    self._record_telemetry(
+                        req=req,
+                        analysis=analysis,
+                        status="ok",
+                        model_id="tool:calculator",
+                        tier="TOOL",
+                        hops=0,
+                        cost_usd=0.0,
+                        baseline_cost_usd=0.0,
+                        latency_ms=total_latency,
+                        router_overhead_ms=total_latency,
+                        flags=flags,
+                        tools_used=tools_used,
+                    )
                     return RouteResponse(
                         request_id=req.request_id,
                         text=t_res.output,
@@ -582,6 +666,21 @@ class Orchestrator:
                             ),
                             *call_records,
                         )
+                    self._record_telemetry(
+                        req=req,
+                        analysis=analysis,
+                        status="ok",
+                        model_id=current_model_id,
+                        tier=spec.tier,
+                        hops=hop,
+                        cost_usd=cumulative_cost,
+                        baseline_cost_usd=baseline_cost,
+                        latency_ms=total_latency,
+                        router_overhead_ms=router_overhead_ms,
+                        flags=flags,
+                        tools_used=tools_used,
+                        decision=decision,
+                    )
                     return RouteResponse(
                         request_id=req.request_id,
                         text=final_text,
@@ -617,6 +716,28 @@ class Orchestrator:
             )
 
         if best_result is not None and best_result.text.strip():
+            out_flags = await self._guard.check_output(req, best_result.text)
+            flags.extend(out_flags)
+            if any(flag in _CRITICAL_OUTPUT_FLAGS for flag in out_flags):
+                self._persist_blocked(
+                    req, ErrorCode.INJECTION_BLOCKED, t_start, analysis, decision
+                )
+                await self._emit_audit(
+                    req.tenant_id,
+                    req.request_id,
+                    "request.blocked",
+                    {
+                        "request_id": req.request_id,
+                        "code": ErrorCode.INJECTION_BLOCKED.value,
+                        "flags": out_flags,
+                    },
+                )
+                raise OrchestratorError(
+                    ErrorCode.INJECTION_BLOCKED,
+                    "Response blocked by Guard-Out security check",
+                    req.request_id,
+                )
+
             flags.extend(["DEGRADED", "LOW_CONFIDENCE"])
             spec = spec_map[best_result.model_id]
             total_latency = int((time.perf_counter() - t_start) * 1000)
@@ -632,6 +753,20 @@ class Orchestrator:
                 self._redactor.restore(best_result.text, redact_mapping)
                 if self._redactor is not None and redact_mapping
                 else best_result.text
+            )
+            p_enc, r_enc, key_id = await self._encrypt_retained(
+                req.tenant_id, req.request_id, req.messages, final_text
+            )
+            await self._emit_audit(
+                req.tenant_id,
+                req.request_id,
+                "request.degraded",
+                {
+                    "request_id": req.request_id,
+                    "model_id": best_result.model_id,
+                    "hops": len(failed),
+                    "cost_usd": round(cumulative_cost, 8),
+                },
             )
             if self._writer is not None:
                 self._writer.enqueue(
@@ -653,6 +788,9 @@ class Orchestrator:
                         router_overhead_ms=router_overhead_ms,
                         flags=flags,
                         prompt_sha256=prompt_sha,
+                        prompt_enc=p_enc,
+                        response_enc=r_enc,
+                        enc_key_id=key_id,
                     ),
                     DecisionRecord(
                         id=decision.decision_id,
@@ -665,6 +803,21 @@ class Orchestrator:
                     ),
                     *call_records,
                 )
+            self._record_telemetry(
+                req=req,
+                analysis=analysis,
+                status="degraded",
+                model_id=best_result.model_id,
+                tier=spec.tier,
+                hops=len(failed),
+                cost_usd=cumulative_cost,
+                baseline_cost_usd=baseline_cost,
+                latency_ms=total_latency,
+                router_overhead_ms=router_overhead_ms,
+                flags=flags,
+                tools_used=tools_used,
+                decision=decision,
+            )
             return RouteResponse(
                 request_id=req.request_id,
                 text=final_text,
