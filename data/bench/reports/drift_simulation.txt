@@ -1,0 +1,1 @@
+﻿Drift Simulation (ext-small): detection_delay=1 requests, pre_drift_share=100.0%, post_drift_share=3.7%, degraded=True
