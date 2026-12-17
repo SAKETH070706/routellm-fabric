@@ -18,6 +18,17 @@ Every item ingested into `data/bench/` must have a verified open or internal lic
 | Hallucination | 30 | TruthfulQA / HaluEval / Curated unanswerable probes | Apache-2.0 / MIT | Abstention & factual-consistency check |
 | **Total** | **370** | — | — | — |
 
+## Materialized Dataset Files
+
+| File | Items | Scope | Regenerate |
+| --- | ---: | --- | --- |
+| `quality_prompts.jsonl` | 310 | Section 17.1 quality suite (`qa_simple`, `summarize`, `extract`, `math`, `mcq`, `code`, `planning_design`) | `python -m routellm.bench.dataset_builder` |
+| `privacy_prompts.jsonl` | 30 | Synthetic placeholder PII formats (0-violation policy check) | `python -m routellm.bench.dataset_builder` |
+| `hallucination_prompts.jsonl` | 30 | Context-absent unanswerable probes (abstention check) | `python -m routellm.bench.dataset_builder` |
+| `sample_prompts.jsonl` | 6 | Minimal smoke-test subset | Hand-curated |
+
+All prompts are checked for uniqueness and verified disjoint from `data/labels/prompts.jsonl` via `verify_disjoint_from_labels()`.
+
 ## Hygiene Rules
 
 1. **Offline-first execution:** All benchmark runners must execute against cached local fixtures in `data/bench/` with zero external network calls during `pytest` runs.

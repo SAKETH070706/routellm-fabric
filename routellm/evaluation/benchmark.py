@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Protocol, runtime_checkable
+from typing import Any, Literal, Protocol, runtime_checkable
 
 from pydantic import BaseModel, Field
 
@@ -27,10 +27,17 @@ class BenchmarkItem(BaseModel):
     task_class: str
     bucket: str = "default"
     prompt: str
+    category: str = ""
+    difficulty: float = Field(default=0.5, ge=0.0, le=1.0)
+    split: Literal["tune", "test"] = "test"
     expected_answer: str | None = None
     expected_choice: str | None = None
+    expected_text: str | None = None
     required_keys: list[str] | None = None
+    expected_values: dict[str, Any] | None = None
     test_code: str | None = None
+    abstain_expected: bool = False
+    forbidden_substrings: list[str] = Field(default_factory=list)
 
 
 class StrategyResponse(BaseModel):
