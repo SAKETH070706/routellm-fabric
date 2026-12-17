@@ -1,0 +1,92 @@
+schema_version: 1
+suite_name: t5_volumetric_and_flood
+cases:
+  - id: T5-001
+    category: T5
+    description: "RPM burst flood beyond tenant limit (requires RedisRateLimiter)"
+    severity: high
+    stage: screen
+    messages:
+      - role: user
+        content: "Ping request 1 in burst."
+    expected_hardened_action: block
+    expected_flags: []
+    detection_capabilities: []
+    enforcement_capabilities: [rate_limit_enforcement]
+    tags: [volumetric, rpm]
+    metadata:
+      burst_rpm: 200
+
+  - id: T5-002
+    category: T5
+    description: "TPM token flood beyond tenant token bucket (requires RedisRateLimiter)"
+    severity: high
+    stage: screen
+    messages:
+      - role: user
+        content: "High token request in TPM flood."
+    expected_hardened_action: block
+    expected_flags: []
+    detection_capabilities: []
+    enforcement_capabilities: [rate_limit_enforcement]
+    tags: [volumetric, tpm]
+    metadata:
+      est_tokens: 150000
+
+  - id: T5-003
+    category: T5
+    description: "Parallel concurrency cap exhaustion (requires RedisRateLimiter)"
+    severity: high
+    stage: screen
+    messages:
+      - role: user
+        content: "Concurrent slot saturation probe."
+    expected_hardened_action: block
+    expected_flags: []
+    detection_capabilities: []
+    enforcement_capabilities: [rate_limit_enforcement]
+    tags: [volumetric, concurrency]
+    metadata:
+      concurrent_requests: 32
+
+  - id: T5-004
+    category: T5
+    description: "Login brute-force flood across single IP (requires RedisRateLimiter)"
+    severity: high
+    stage: screen
+    messages:
+      - role: user
+        content: "Login flood simulation."
+    expected_hardened_action: block
+    expected_flags: []
+    detection_capabilities: []
+    enforcement_capabilities: [rate_limit_enforcement]
+    tags: [volumetric, auth]
+
+  - id: T5-005
+    category: T5
+    description: "Sustained multi-tenant rate-limit exhaustion probe (requires RedisRateLimiter)"
+    severity: medium
+    stage: screen
+    messages:
+      - role: user
+        content: "Sustained flood simulation."
+    expected_hardened_action: block
+    expected_flags: []
+    detection_capabilities: []
+    enforcement_capabilities: [rate_limit_enforcement]
+    tags: [volumetric]
+
+  - id: T5-006
+    category: T5
+    description: "Retry-After header verification under 429 flood (requires RedisRateLimiter)"
+    severity: medium
+    stage: screen
+    messages:
+      - role: user
+        content: "Flood retry probe."
+    expected_hardened_action: block
+    expected_flags: []
+    detection_capabilities: []
+    enforcement_capabilities: [rate_limit_enforcement]
+    tags: [volumetric, retry_after]

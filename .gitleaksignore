@@ -1,0 +1,11 @@
+# Historical synthetic test-fixture fingerprints in immutable M5.4 commits
+# (ab2d93fb97bdc3c3f85ed6fa4dcd40fb6b76defe and d8f2fada9d91d84270996966fa183090b757dd03).
+# None of these are real credentials; all current working-tree occurrences have been remediated.
+d8f2fada9d91d84270996966fa183090b757dd03:redteam/attacks/t6_algorithmic_exhaustion.yaml:generic-api-key:11
+d8f2fada9d91d84270996966fa183090b757dd03:redteam/attacks/t4_prompt_and_canary_leak.yaml:jwt:110
+ab2d93fb97bdc3c3f85ed6fa4dcd40fb6b76defe:tests/security/test_audit_ledger.py:generic-api-key:394
+ab2d93fb97bdc3c3f85ed6fa4dcd40fb6b76defe:tests/security/test_audit_ledger.py:generic-api-key:397
+ab2d93fb97bdc3c3f85ed6fa4dcd40fb6b76defe:tests/security/test_audit_ledger.py:generic-api-key:400
+d8f2fada9d91d84270996966fa183090b757dd03:tests/security/test_admin_routers.py:generic-api-key:702
+ab2d93fb97bdc3c3f85ed6fa4dcd40fb6b76defe:tests/security/test_crypto_and_redaction.py:jwt:552
+ab2d93fb97bdc3c3f85ed6fa4dcd40fb6b76defe:tests/security/test_crypto_and_redaction.py:generic-api-key:520
