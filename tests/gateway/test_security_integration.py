@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from fastapi import Depends, HTTPException, Request
 from fastapi.testclient import TestClient
 
 from routellm.contracts import (
@@ -21,6 +22,7 @@ from routellm.contracts import (
 from routellm.db.models import DecisionRecord, RequestRecord
 from routellm.db.writer import AsyncBatchedWriter
 from routellm.gateway.app import create_app
+from routellm.security import KeyRing, TextCipher
 from routellm.stubs import StubTool
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -170,3 +172,71 @@ def test_security_disabled_skips_max_input_chars_check(tmp_path: Path) -> None:
         },
     )
     assert resp.status_code == 200
+
+
+class _RecordingAuditLedger:
+    def __init__(self) -> None:
+        self.events: list[tuple[str, str, dict[str, Any]]] = []
+
+    async def append(
+        self,
+        *,
+        actor: str,
+        event: str,
+        payload: Any = None,
+        tenant_id: str | None = None,
+    ) -> None:
+        self.events.append((actor, event, dict(payload or {})))
+
+
+def test_retain_text_encryption_and_audit_events() -> None:
+    flushed: list[Any] = []
+
+    async def _flush(batch: list[Any]) -> None:
+        flushed.extend(batch)
+
+    async def _retain_true(_tenant_id: str) -> bool:
+        return True
+
+    cipher = TextCipher(KeyRing(keys={"k1": b"\x01" * 32}, active_key_id="k1"))
+    ledger = _RecordingAuditLedger()
+    writer = AsyncBatchedWriter(flush_fn=_flush, batch_size=50, flush_interval_s=0.05)
+
+    with TestClient(
+        create_app(
+            config_dir=ROOT / "config",
+            writer=writer,
+            encryptor=cipher,
+            retain_text_resolver=_retain_true,
+            audit_ledger=ledger,
+        )
+    ) as client:
+        resp = client.post(
+            "/v1/chat/completions",
+            json={"model": "auto", "messages": [{"role": "user", "content": "secret text"}]},
+        )
+        assert resp.status_code == 200
+
+    req_recs = [r for r in flushed if isinstance(r, RequestRecord)]
+    assert len(req_recs) == 1
+    assert req_recs[0].prompt_enc is not None
+    assert req_recs[0].response_enc is not None
+    assert req_recs[0].enc_key_id == "k1"
+    assert any(ev == "request.completed" for _, ev, _ in ledger.events)
+
+
+def test_v1_dependencies_enforce_api_key() -> None:
+    async def _require_key(request: Request) -> None:
+        if request.headers.get("X-API-Key") != "valid-key":
+            raise HTTPException(status_code=401, detail="Unauthorized")
+        request.state.tenant_id = "tenant_auth"
+
+    client = TestClient(
+        create_app(config_dir=ROOT / "config", v1_dependencies=[Depends(_require_key)])
+    )
+    denied = client.get("/v1/models")
+    assert denied.status_code == 401
+    assert denied.json()["error"]["code"] == "HTTP_401"
+
+    allowed = client.get("/v1/models", headers={"X-API-Key": "valid-key"})
+    assert allowed.status_code == 200
