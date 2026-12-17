@@ -168,3 +168,34 @@ async def test_batched_writer_survives_transient_flush_error() -> None:
     await writer.shutdown()
     assert attempts >= 2
     assert saved == ["item_1"]
+
+
+@pytest.mark.asyncio
+async def test_flush_ordered_records_flushes_requests_before_dependents() -> None:
+    from routellm.db.models import DecisionRecord, ModelCallRecord, RequestRecord
+    from routellm.db.writer import flush_ordered_records
+
+    ops: list[tuple[str, list[Any]]] = []
+
+    class _FakeSession:
+        def add_all(self, items: list[Any]) -> None:
+            ops.append(("add_all", list(items)))
+
+        async def flush(self) -> None:
+            ops.append(("flush", []))
+
+        async def commit(self) -> None:
+            ops.append(("commit", []))
+
+    req = RequestRecord(id="r1", tenant_id="t1", profile="balanced", status="ok")
+    dec = DecisionRecord(id="d1", request_id="r1", trace={})
+    call = ModelCallRecord(request_id="r1", hop=1, model_id="mock-s", started_at=None)  # type: ignore[arg-type]
+
+    # Intentionally pass dependents before parent
+    await flush_ordered_records(_FakeSession(), [dec, call, req])
+
+    assert ops[0][0] == "add_all" and ops[0][1] == [req]
+    assert ops[1][0] == "flush"
+    assert ops[2][0] == "add_all" and ops[2][1] == [dec, call]
+    assert ops[3][0] == "flush"
+    assert ops[4][0] == "commit"

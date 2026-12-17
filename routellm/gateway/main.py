@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from routellm.analyzer import RequestAnalyzer
 from routellm.contracts.models import Guard, Tool
 from routellm.db.models import Tenant
-from routellm.db.writer import AsyncBatchedWriter
+from routellm.db.writer import AsyncBatchedWriter, flush_ordered_records
 from routellm.evaluation import BetaCapabilityStore, InMemoryBackend, InMemoryCache, SyncGate
 from routellm.gateway.admin import AdminTelemetryStore, build_admin_router
 from routellm.gateway.app import create_app
@@ -69,8 +69,7 @@ if _database_url:
     async def _flush_records(batch: list[Any]) -> None:
         assert _session_factory is not None
         async with _session_factory() as session:
-            session.add_all(batch)
-            await session.commit()
+            await flush_ordered_records(session, batch)
 
     _writer = AsyncBatchedWriter(flush_fn=_flush_records)
     _audit_ledger = AuditLedgerService(session_factory=_session_factory)
