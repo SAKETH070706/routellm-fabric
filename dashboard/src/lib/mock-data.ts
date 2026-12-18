@@ -54,11 +54,14 @@ export const POLICY_PROFILES: Record<
 
 export const INITIAL_OVERVIEW_STATS: OverviewStats = {
   total_requests: 14820,
+  total_tokens_24h: 4918400,
   total_spend_usd: 18.42,
   baseline_spend_usd: 64.85,
   cost_saved_usd: 46.43,
   savings_pct: 71.6,
   avg_quality: 0.914,
+  success_rate_pct: 98.1,
+  avg_latency_ms: 412,
   p95_latency_ms: 842,
   fallback_rate_pct: 2.8,
   cache_hit_rate_pct: 18.4,
@@ -253,7 +256,9 @@ export const MODEL_HEALTH_LIST: ModelHealthItem[] = [
   },
 ]
 
-export const REQUEST_DETAILS: RequestDetail[] = [
+type RawRequestDetail = Omit<RequestDetail, 'input_tokens' | 'output_tokens' | 'provider'>
+
+const RAW_REQUEST_DETAILS: RawRequestDetail[] = [
   {
     id: 'req_9f2a8c41b01e',
     tenant_id: 'acme-prod',
@@ -806,6 +811,25 @@ export const REQUEST_DETAILS: RequestDetail[] = [
     evaluations: [],
   },
 ]
+
+const MODEL_PROVIDER_MAP = new Map(MODEL_HEALTH_LIST.map((m) => [m.id, m.provider]))
+
+export const REQUEST_DETAILS: RequestDetail[] = RAW_REQUEST_DETAILS.map((raw) => {
+  const totalIn = raw.calls.reduce((acc, c) => acc + c.input_tokens, 0) || raw.est_input_tokens
+  const totalOut =
+    raw.calls.reduce((acc, c) => acc + c.output_tokens, 0) ||
+    (raw.cache_hit ? raw.analysis.est_output_tokens : 0)
+  const provider = raw.final_model_id
+    ? (MODEL_PROVIDER_MAP.get(raw.final_model_id) ?? 'gateway')
+    : 'guard-in'
+
+  return {
+    ...raw,
+    input_tokens: totalIn,
+    output_tokens: totalOut,
+    provider,
+  }
+})
 
 export const REQUEST_LIST: RequestRecordItem[] = REQUEST_DETAILS.map((detail) => ({ ...detail }))
 

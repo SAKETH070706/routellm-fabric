@@ -113,6 +113,9 @@ export interface RequestRecordItem {
   difficulty: number
   privacy_class: PrivacyClass
   est_input_tokens: number
+  input_tokens: number
+  output_tokens: number
+  provider: string
   status: RequestStatus
   error_code: string | null
   final_model_id: string | null
@@ -149,11 +152,14 @@ export interface ActiveAlert {
 
 export interface OverviewStats {
   total_requests: number
+  total_tokens_24h: number
   total_spend_usd: number
   baseline_spend_usd: number
   cost_saved_usd: number
   savings_pct: number
   avg_quality: number
+  success_rate_pct: number
+  avg_latency_ms: number
   p95_latency_ms: number
   fallback_rate_pct: number
   cache_hit_rate_pct: number

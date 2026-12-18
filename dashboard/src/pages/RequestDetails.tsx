@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { DecisionTracePanel } from '@/components/dashboard/DecisionTracePanel'
+import { NumberTicker } from '@/components/dashboard/NumberTicker'
 import { ProfileBadge, StatusBadge, TierBadge } from '@/components/dashboard/StatusBadges'
 import { fetchRequestDetail, fetchRequests } from '@/lib/api'
 import type { RequestDetail, RequestRecordItem } from '@/types/routellm'
@@ -84,41 +85,51 @@ export default function RequestDetails() {
         </div>
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="py-3">
+      <section
+        aria-label="Request Trace Summary"
+        className="grid auto-rows-fr grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <Card className="h-full rounded-xl border-2 border-cyan-500/35 bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-cyan-500/65 hover:shadow-md dark:border-cyan-400/35 dark:bg-[#0b0d12] dark:shadow-[0_6px_18px_-8px_rgba(0,0,0,0.75),0_0_16px_-8px_rgba(34,211,238,0.22)] dark:hover:border-cyan-400/65 dark:hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.85),0_0_22px_-6px_rgba(34,211,238,0.36)]">
           <CardContent className="space-y-1">
-            <p className="text-xs text-muted-foreground">Chosen Model</p>
-            <p className="font-mono text-lg font-semibold">
+            <p className="text-[11px] font-medium text-muted-foreground">Chosen Model</p>
+            <p className="font-mono text-base font-semibold sm:text-lg">
               {detail.final_model_id ?? detail.error_code ?? 'None'}
             </p>
-            <p className="text-xs text-muted-foreground">
-              {detail.hops} hop(s) &middot; {detail.cache_hit ? 'Semantic cache hit' : 'Direct call'}
+            <p className="text-[11px] text-muted-foreground">
+              {detail.provider} &middot; {detail.hops} hop(s) &middot;{' '}
+              {detail.cache_hit ? 'Cache hit' : 'Direct call'}
             </p>
           </CardContent>
         </Card>
-        <Card className="py-3">
+
+        <Card className="h-full rounded-xl border-2 border-cyan-500/35 bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-cyan-500/65 hover:shadow-md dark:border-cyan-400/35 dark:bg-[#0b0d12] dark:shadow-[0_6px_18px_-8px_rgba(0,0,0,0.75),0_0_16px_-8px_rgba(34,211,238,0.22)] dark:hover:border-cyan-400/65 dark:hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.85),0_0_22px_-6px_rgba(34,211,238,0.36)]">
           <CardContent className="space-y-1">
-            <p className="text-xs text-muted-foreground">Cost vs Baseline</p>
-            <p className="font-mono text-lg font-semibold tabular-nums">
+            <p className="text-[11px] font-medium text-muted-foreground">Cost vs Baseline</p>
+            <p className="font-mono text-base font-semibold tabular-nums sm:text-lg">
               ${detail.cost_usd.toFixed(6)}
             </p>
-            <p className="text-xs text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <p className="text-[11px] text-emerald-600 dark:text-emerald-400 tabular-nums">
               Saved ${detail.savings_usd.toFixed(5)} vs ${detail.baseline_cost_usd.toFixed(4)}
             </p>
           </CardContent>
         </Card>
-        <Card className="py-3">
+
+        <Card className="h-full rounded-xl border-2 border-cyan-500/35 bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-cyan-500/65 hover:shadow-md dark:border-cyan-400/35 dark:bg-[#0b0d12] dark:shadow-[0_6px_18px_-8px_rgba(0,0,0,0.75),0_0_16px_-8px_rgba(34,211,238,0.22)] dark:hover:border-cyan-400/65 dark:hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.85),0_0_22px_-6px_rgba(34,211,238,0.36)]">
           <CardContent className="space-y-1">
-            <p className="text-xs text-muted-foreground">End-to-End Latency</p>
-            <p className="font-mono text-lg font-semibold tabular-nums">{detail.latency_ms} ms</p>
-            <p className="text-xs text-muted-foreground tabular-nums">
-              Router overhead: {detail.router_overhead_ms} ms
+            <p className="text-[11px] font-medium text-muted-foreground">End-to-End Latency</p>
+            <p className="font-mono text-base font-semibold tabular-nums sm:text-lg">
+              <NumberTicker value={detail.latency_ms} suffix=" ms" />
+            </p>
+            <p className="text-[11px] text-muted-foreground tabular-nums">
+              Tokens: {detail.input_tokens} in / {detail.output_tokens} out &middot; Router{' '}
+              {detail.router_overhead_ms} ms
             </p>
           </CardContent>
         </Card>
-        <Card className="py-3">
+
+        <Card className="h-full rounded-xl border-2 border-cyan-500/35 bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-cyan-500/65 hover:shadow-md dark:border-cyan-400/35 dark:bg-[#0b0d12] dark:shadow-[0_6px_18px_-8px_rgba(0,0,0,0.75),0_0_16px_-8px_rgba(34,211,238,0.22)] dark:hover:border-cyan-400/65 dark:hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.85),0_0_22px_-6px_rgba(34,211,238,0.36)]">
           <CardContent className="space-y-1">
-            <p className="text-xs text-muted-foreground">Flags &amp; Tools</p>
+            <p className="text-[11px] font-medium text-muted-foreground">Flags &amp; Tools</p>
             <div className="flex flex-wrap gap-1 pt-0.5">
               {detail.flags.length === 0 && detail.tools_used.length === 0 ? (
                 <Badge variant="outline" className="text-[10px]">

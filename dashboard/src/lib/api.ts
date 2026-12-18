@@ -33,6 +33,7 @@ import {
 } from '@/lib/mock-data'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ''
+export const IS_LIVE_API_CONFIGURED = Boolean(API_BASE)
 
 async function tryFetchJson<T>(path: string, init?: RequestInit): Promise<T | null> {
   if (!API_BASE) return null
@@ -75,7 +76,6 @@ export async function loginAdmin(email: string, password: string): Promise<AuthU
     }
   }
 
-  await new Promise((r) => setTimeout(r, 250))
   const isViewer = email.toLowerCase().includes('viewer')
   return {
     email,
@@ -212,6 +212,12 @@ export function generateSimulatedLiveRequest(): RequestRecordItem {
     baseline_cost_usd: pick.baseline,
     savings_usd: Number((pick.baseline - pick.cost).toFixed(6)),
     latency_ms: pick.latency,
+    input_tokens: pick.status === 'blocked' ? 92 : 128,
+    output_tokens: pick.status === 'blocked' ? 0 : 210,
+    provider:
+      pick.status === 'blocked'
+        ? 'guard-in'
+        : (MODEL_HEALTH_LIST.find((m) => m.id === pick.model_id)?.provider ?? 'gateway'),
     flags: pick.flags,
     prompt_preview: pick.prompt_preview,
     response_preview:
@@ -284,7 +290,6 @@ export async function runNewBenchmark(): Promise<BenchmarkReport> {
   const remote = await tryFetchJson<BenchmarkReport>('/admin/benchmarks/run', { method: 'POST' })
   if (remote) return remote
 
-  await new Promise((r) => setTimeout(r, 600))
   const base = BENCHMARK_REPORTS[0]
   const next: BenchmarkReport = {
     ...base,
@@ -304,7 +309,6 @@ export async function fetchSecuritySummary(): Promise<SecuritySummary> {
 export async function verifyLedgerChain(): Promise<LedgerVerificationResult> {
   const remote = await tryFetchJson<LedgerVerificationResult>('/admin/ledger/verify')
   if (remote) return remote
-  await new Promise((r) => setTimeout(r, 350))
   return {
     ...INITIAL_LEDGER_RESULT,
     verified_at: new Date().toISOString(),
@@ -359,8 +363,6 @@ export async function runPlaygroundRequest(params: {
       decision: remoteExplain.decision,
     }
   }
-
-  await new Promise((r) => setTimeout(r, 420))
 
   const lower = prompt.toLowerCase()
   const hasCode = /```|def |function |select |import |const |class /.test(lower)
