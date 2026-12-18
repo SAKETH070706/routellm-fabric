@@ -49,6 +49,15 @@ interface ChatTurn {
   error?: string
 }
 
+function getStoredTurns(storageKey: string): ChatTurn[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+    return Array.isArray(value) ? value as ChatTurn[] : []
+  } catch {
+    return []
+  }
+}
+
 const MARKDOWN_IMAGE_RE = /!\[([^\]]*)\]\(([^)\s]+)\)/g
 
 function renderAssistantContent(content: string) {
@@ -116,13 +125,22 @@ export default function Playground() {
   const [uploading, setUploading] = React.useState(false)
   const [uploadError, setUploadError] = React.useState<string | null>(null)
   const [attachedDocs, setAttachedDocs] = React.useState<KnowledgeDocument[]>([])
-  const [turns, setTurns] = React.useState<ChatTurn[]>([])
+  const storageKey = `routellm_playground_turns_${user?.tenantId ?? 'default'}_${user?.email ?? 'guest'}`
+  const [turns, setTurns] = React.useState<ChatTurn[]>(() => getStoredTurns(storageKey))
   const [vendorMap, setVendorMap] = React.useState<Record<string, string>>({})
   const [copiedId, setCopiedId] = React.useState<string | null>(null)
 
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(turns))
+    } catch {
+      // The current chat remains usable when browser storage is unavailable.
+    }
+  }, [storageKey, turns])
 
   React.useEffect(() => {
     fetchModelsHealth().then((res) => {
@@ -183,6 +201,9 @@ export default function Playground() {
       const parsedDeadline = deadlineMs.trim() ? Number(deadlineMs) : undefined
       const res = await runPlaygroundRequest({
         prompt: trimmed,
+        history: skipAppendUser
+          ? []
+          : turns.map(({ role, content }) => ({ role, content })),
         profile,
         privacyHint: activePrivacy,
         maxTokens,

@@ -590,6 +590,7 @@ export async function deleteKnowledgeDocument(sourceId: string): Promise<Knowled
 
 export async function runPlaygroundRequest(params: {
   prompt: string
+  history?: Array<{ role: 'user' | 'assistant'; content: string }>
   profile: PolicyProfile
   privacyHint: PrivacyClass
   maxTokens: number
@@ -597,7 +598,8 @@ export async function runPlaygroundRequest(params: {
   tools?: string[]
   documentIds?: string[]
 }): Promise<PlaygroundExplainResponse> {
-  const { prompt, profile, privacyHint, maxTokens, deadlineMs, tools, documentIds } = params
+  const { prompt, history = [], profile, privacyHint, maxTokens, deadlineMs, tools, documentIds } = params
+  const messages = [...history, { role: 'user' as const, content: prompt }]
 
   const remoteCompletion = await tryFetchJson<{
     id: string
@@ -609,7 +611,7 @@ export async function runPlaygroundRequest(params: {
     headers: deadlineMs ? { 'X-Routellm-Deadline-Ms': String(deadlineMs) } : undefined,
     body: JSON.stringify({
       model: `auto:${profile}`,
-      messages: [{ role: 'user', content: prompt }],
+      messages,
       max_tokens: maxTokens,
       stream: false,
       allow_tools: true,
@@ -626,7 +628,7 @@ export async function runPlaygroundRequest(params: {
     method: 'POST',
     body: JSON.stringify({
       model: `auto:${profile}`,
-      messages: [{ role: 'user', content: prompt }],
+      messages,
       max_tokens: maxTokens,
       ...(tools && tools.length > 0 ? { tools } : {}),
       ...(documentIds && documentIds.length > 0 ? { document_ids: documentIds } : {}),
