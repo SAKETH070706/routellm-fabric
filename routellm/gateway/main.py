@@ -234,7 +234,8 @@ app = create_app(
 )
 
 app.state.config_store = _config_store
-app.state.password_hasher = PasswordHasher()
+if _auth_enabled:
+    app.state.password_hasher = PasswordHasher()
 if _session_factory is not None:
     app.state.db_session_factory = _session_factory
     app.state.api_key_service = ApiKeyService(_session_factory)
