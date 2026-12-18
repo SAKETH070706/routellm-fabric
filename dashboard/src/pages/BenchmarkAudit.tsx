@@ -41,11 +41,13 @@ export default function BenchmarkAudit() {
   const [reports, setReports] = React.useState<BenchmarkReport[]>([])
   const [selectedId, setSelectedId] = React.useState<string>('')
   const [running, setRunning] = React.useState(false)
+  const [loaded, setLoaded] = React.useState(false)
 
   React.useEffect(() => {
     fetchBenchmarks().then((res) => {
       setReports(res)
       if (res[0]) setSelectedId(res[0].id)
+      setLoaded(true)
     })
   }, [])
 
@@ -56,8 +58,10 @@ export default function BenchmarkAudit() {
     setRunning(true)
     try {
       const next = await runNewBenchmark()
-      setReports((prev) => [next, ...prev])
-      setSelectedId(next.id)
+      if (next) {
+        setReports((prev) => [next, ...prev])
+        setSelectedId(next.id)
+      }
     } finally {
       setRunning(false)
     }
@@ -79,7 +83,9 @@ export default function BenchmarkAudit() {
   if (!activeReport) {
     return (
       <Card className="p-8 text-center text-sm text-muted-foreground">
-        Loading benchmark audit report...
+        {loaded
+          ? 'No benchmark runs recorded yet.'
+          : 'Loading benchmark audit report...'}
       </Card>
     )
   }

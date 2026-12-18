@@ -9,7 +9,9 @@ import importlib
 import math
 import re
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass
+import json
 from pathlib import Path
 from typing import Any
 
@@ -101,10 +103,18 @@ class KnowledgeSearchTool:
         top_k: int = 4,
         min_score: float = 0.05,
         extra_docs: dict[str, str] | None = None,
+        upload_dir: Path | str | None = None,
+        chunk_size: int = 380,
+        overlap: int = 60,
     ) -> None:
         self._knowledge_dir = Path(knowledge_dir) if knowledge_dir is not None else None
+        self._upload_dir = Path(upload_dir) if upload_dir is not None else None
         self._top_k = top_k
         self._min_score = min_score
+        self._chunk_size = chunk_size
+        self._overlap = overlap
+        self._docs: dict[str, str] = {}
+        self._uploaded_ids: set[str] = set()
         self._chunks: list[KnowledgeChunk] = []
         self._doc_lengths: dict[str, int] = {}
         self._vectorizer: Any = None
@@ -123,6 +133,20 @@ class KnowledgeSearchTool:
                     if content:
                         docs[file_path.name] = content
 
+        if self._upload_dir is not None and self._upload_dir.exists():
+            for file_path in sorted(self._upload_dir.glob("*.json")):
+                if not file_path.is_file():
+                    continue
+                try:
+                    payload = json.loads(file_path.read_text(encoding="utf-8"))
+                    source_id = str(payload.get("source_id") or "").strip()
+                    content = str(payload.get("text") or "").strip()
+                    if source_id and content:
+                        docs[source_id] = content
+                        self._uploaded_ids.add(source_id)
+                except Exception:
+                    continue
+
         if not docs and not extra_docs:
             for name, content in _DEFAULT_SEED_DOCS:
                 docs[name] = content
@@ -131,11 +155,23 @@ class KnowledgeSearchTool:
             if content.strip():
                 docs[name] = content.strip()
 
+        self._docs = docs
+        self._reindex()
+
+    def _reindex(self) -> None:
         self._chunks = []
         self._doc_lengths = {}
-        for source_id, content in docs.items():
+        self._vectorizer = None
+        self._tfidf_matrix = None
+        self._use_sklearn = False
+        self._fallback_idf = {}
+        self._fallback_vecs = []
+
+        for source_id, content in self._docs.items():
             self._doc_lengths[source_id] = len(content)
-            for idx, chunk in enumerate(_chunk_text(content)):
+            for idx, chunk in enumerate(
+                _chunk_text(content, chunk_size=self._chunk_size, overlap=self._overlap)
+            ):
                 self._chunks.append(
                     KnowledgeChunk(
                         chunk_id=f"{source_id}#chunk_{idx}",
@@ -160,6 +196,55 @@ class KnowledgeSearchTool:
         except Exception:
             self._use_sklearn = False
             self._build_fallback_index(corpus)
+
+    @staticmethod
+    def _upload_slug(source_id: str) -> str:
+        safe = re.sub(r"[^a-zA-Z0-9._-]+", "_", Path(source_id).name).strip("._")
+        return safe or "uploaded_doc"
+
+    def add_document(
+        self, source_id: str, text: str, *, persist: bool = True
+    ) -> dict[str, Any]:
+        """Index an uploaded document into the live TF-IDF store."""
+        clean_id = Path(source_id).name.strip() or "uploaded_doc"
+        cleaned_text = text.strip()
+        if not cleaned_text:
+            raise ValueError(f"Document '{clean_id}' has no extractable text.")
+
+        self._docs[clean_id] = cleaned_text
+        self._uploaded_ids.add(clean_id)
+
+        if persist and self._upload_dir is not None:
+            self._upload_dir.mkdir(parents=True, exist_ok=True)
+            meta_path = self._upload_dir / f"{self._upload_slug(clean_id)}.json"
+            meta_path.write_text(
+                json.dumps({"source_id": clean_id, "text": cleaned_text}),
+                encoding="utf-8",
+            )
+
+        self._reindex()
+        chunk_count = sum(1 for c in self._chunks if c.source_id == clean_id)
+        return {
+            "source_id": clean_id,
+            "char_count": len(cleaned_text),
+            "chunk_count": chunk_count,
+            "uploaded": True,
+        }
+
+    def remove_document(self, source_id: str) -> bool:
+        """Remove an uploaded document from the live TF-IDF store."""
+        clean_id = Path(source_id).name.strip()
+        if clean_id not in self._uploaded_ids:
+            return False
+
+        self._uploaded_ids.discard(clean_id)
+        self._docs.pop(clean_id, None)
+        if self._upload_dir is not None:
+            meta_path = self._upload_dir / f"{self._upload_slug(clean_id)}.json"
+            if meta_path.exists():
+                meta_path.unlink()
+        self._reindex()
+        return True
 
     def _build_fallback_index(self, corpus: list[str]) -> None:
         tokenized = [_TOKEN_RE.findall(doc.lower()) for doc in corpus]
@@ -189,6 +274,7 @@ class KnowledgeSearchTool:
                 "source_id": doc_id,
                 "char_count": self._doc_lengths.get(doc_id, 0),
                 "chunk_count": chunk_counts[doc_id],
+                "uploaded": doc_id in self._uploaded_ids,
             }
             for doc_id in sorted(self._doc_lengths)
         ]
@@ -197,22 +283,34 @@ class KnowledgeSearchTool:
     def document_count(self) -> int:
         return len(self._doc_lengths)
 
-    def search(self, query: str, top_k: int | None = None) -> list[KnowledgeHit]:
+    def search(
+        self,
+        query: str,
+        top_k: int | None = None,
+        source_ids: Sequence[str] | None = None,
+    ) -> list[KnowledgeHit]:
         """Search indexed chunks by TF-IDF cosine similarity."""
         if not query.strip() or not self._chunks:
             return []
         k = top_k if top_k is not None else self._top_k
+        allowed = set(source_ids) if source_ids else None
 
         if self._use_sklearn and self._vectorizer is not None:
             sk_pair = importlib.import_module("sklearn.metrics.pairwise")
             q_vec = self._vectorizer.transform([query])
             sims = sk_pair.cosine_similarity(q_vec, self._tfidf_matrix)[0]
-            scored = [(idx, float(sims[idx])) for idx in range(len(self._chunks))]
+            scored = [
+                (idx, float(sims[idx]))
+                for idx, chunk in enumerate(self._chunks)
+                if allowed is None or chunk.source_id in allowed
+            ]
         else:
             q_tokens = _TOKEN_RE.findall(query.lower())
             q_vec_fb = self._to_fallback_vec(q_tokens)
             scored = []
             for idx, doc_vec in enumerate(self._fallback_vecs):
+                if allowed is not None and self._chunks[idx].source_id not in allowed:
+                    continue
                 sim = sum(q_vec_fb.get(tok, 0.0) * val for tok, val in doc_vec.items())
                 scored.append((idx, float(sim)))
 
@@ -230,12 +328,32 @@ class KnowledgeSearchTool:
                     text=chunk.text,
                 )
             )
+
+        # When scoped to specific uploaded files (e.g. "summarize this PDF"),
+        # return leading chunks if lexical TF-IDF similarity is below min_score.
+        if not hits and allowed:
+            for idx, _score in scored[:k]:
+                chunk = self._chunks[idx]
+                hits.append(
+                    KnowledgeHit(
+                        chunk_id=chunk.chunk_id,
+                        source_id=chunk.source_id,
+                        score=round(_score, 4),
+                        text=chunk.text,
+                    )
+                )
         return hits
 
     async def run(self, req: RouteRequest, analysis: AnalysisResult) -> ToolResult:
         """Execute TF-IDF knowledge retrieval satisfying Tool Protocol."""
         query = latest_user_text(req.messages)
-        hits = self.search(query)
+        doc_ids_raw = req.metadata.get("document_ids")
+        source_ids = (
+            [str(d) for d in doc_ids_raw if isinstance(d, str) and d.strip()]
+            if isinstance(doc_ids_raw, list)
+            else None
+        )
+        hits = self.search(query, source_ids=source_ids)
         if not hits:
             return ToolResult(
                 tool=self.name,

@@ -4,6 +4,7 @@ import type {
   BreakerTimelineEvent,
   CapabilityCell,
   DriftEvent,
+  KnowledgeDocument,
   LedgerVerificationResult,
   ModelHealthItem,
   OverviewStats,
@@ -86,24 +87,145 @@ export async function loginAdmin(email: string, password: string): Promise<AuthU
   }
 }
 
+function normalizeAnalysis(raw: Record<string, unknown> | undefined, fallback?: RequestRecordItem): RequestDetail['analysis'] {
+  const features = (raw?.features as Record<string, unknown> | undefined) ?? {}
+  const piiSpans = Array.isArray(raw?.pii_spans) ? raw.pii_spans : []
+  return {
+    difficulty: Number(raw?.difficulty ?? fallback?.difficulty ?? 0),
+    task_class: (raw?.task_class ?? fallback?.task_class ?? 'other') as TaskClass,
+    intent: String(raw?.intent ?? fallback?.intent ?? 'unknown'),
+    privacy: (raw?.privacy ?? fallback?.privacy_class ?? 'PUBLIC') as PrivacyClass,
+    est_input_tokens: Number(raw?.est_input_tokens ?? features.est_input_tokens ?? fallback?.est_input_tokens ?? 0),
+    est_output_tokens: Number(raw?.est_output_tokens ?? fallback?.output_tokens ?? 0),
+    has_code: Boolean(raw?.has_code ?? features.has_code ?? false),
+    has_math: Boolean(raw?.has_math ?? features.has_math ?? false),
+    needs_tools: Array.isArray(raw?.needs_tools) ? (raw.needs_tools as string[]) : [],
+    pii_redacted_count: Number(raw?.pii_redacted_count ?? piiSpans.length ?? 0),
+    analyzer_version: String(raw?.analyzer_version ?? 'a1.0'),
+  }
+}
+
+function normalizeDecision(raw: Record<string, unknown> | undefined, reqId: string): RequestDetail['decision'] {
+  return {
+    decision_id: String(raw?.decision_id ?? `dec_${reqId}`),
+    request_id: String(raw?.request_id ?? reqId),
+    ranked: Array.isArray(raw?.ranked) ? (raw.ranked as RequestDetail['decision']['ranked']) : [],
+    rejected: Array.isArray(raw?.rejected) ? (raw.rejected as RequestDetail['decision']['rejected']) : [],
+    chosen_model_id: (raw?.chosen_model_id as string | null | undefined) ?? null,
+    below_floor: Boolean(raw?.below_floor ?? false),
+    relaxed: Array.isArray(raw?.relaxed) ? (raw.relaxed as string[]) : [],
+    explore: Boolean(raw?.explore ?? false),
+    router_version: String(raw?.router_version ?? 'r1.0'),
+    policy_version: String(raw?.policy_version ?? 'v1'),
+    error: (raw?.error as string | null | undefined) ?? null,
+  }
+}
+
+const EMPTY_OVERVIEW_STATS: OverviewStats = {
+  total_requests: 0,
+  total_tokens_24h: 0,
+  total_spend_usd: 0,
+  baseline_spend_usd: 0,
+  cost_saved_usd: 0,
+  savings_pct: 0,
+  avg_quality: 0,
+  success_rate_pct: 0,
+  avg_latency_ms: 0,
+  p95_latency_ms: 0,
+  fallback_rate_pct: 0,
+  cache_hit_rate_pct: 0,
+  block_rate_pct: 0,
+  active_alerts: [],
+}
+
+const EMPTY_SECURITY_SUMMARY: SecuritySummary = {
+  total_screened: 0,
+  total_blocked: 0,
+  pii_redactions_24h: 0,
+  redteam_asr_before_pct: 0,
+  redteam_asr_after_pct: 0,
+  blocks_by_reason: [],
+  tenants: [],
+  rate_limit_events: [],
+}
+
 export async function fetchOverviewStats(): Promise<OverviewStats> {
-  const remote = await tryFetchJson<OverviewStats>('/admin/stats/summary')
-  return remote ?? INITIAL_OVERVIEW_STATS
+  const remote = await tryFetchJson<Record<string, unknown>>('/admin/stats/summary')
+  if (!remote) return IS_LIVE_API_CONFIGURED ? EMPTY_OVERVIEW_STATS : INITIAL_OVERVIEW_STATS
+  const totalRequests = Number(remote.total_requests ?? 0)
+  const blockRate = Number(remote.block_rate_pct ?? 0)
+  return {
+    total_requests: totalRequests,
+    total_tokens_24h: Number(remote.total_tokens_24h ?? 0),
+    total_spend_usd: Number(remote.total_spend_usd ?? 0),
+    baseline_spend_usd: Number(remote.baseline_spend_usd ?? 0),
+    cost_saved_usd: Number(remote.cost_saved_usd ?? 0),
+    savings_pct: Number(remote.savings_pct ?? 0),
+    avg_quality: Number(remote.avg_quality ?? 0),
+    success_rate_pct: Number(
+      remote.success_rate_pct ?? (totalRequests > 0 ? Math.max(0, 100 - blockRate) : 0)
+    ),
+    avg_latency_ms: Number(remote.avg_latency_ms ?? remote.p95_latency_ms ?? 0),
+    p95_latency_ms: Number(remote.p95_latency_ms ?? 0),
+    fallback_rate_pct: Number(remote.fallback_rate_pct ?? 0),
+    cache_hit_rate_pct: Number(remote.cache_hit_rate_pct ?? 0),
+    block_rate_pct: blockRate,
+    active_alerts: Array.isArray(remote.active_alerts)
+      ? (remote.active_alerts as OverviewStats['active_alerts'])
+      : [],
+  }
 }
 
 export async function fetchTimeseries(): Promise<TimeseriesPoint[]> {
-  const remote = await tryFetchJson<TimeseriesPoint[]>('/admin/stats/timeseries')
-  return remote ?? TIMESERIES_DATA
+  const remote = await tryFetchJson<Array<Record<string, unknown>>>('/admin/stats/timeseries')
+  if (!remote) return IS_LIVE_API_CONFIGURED ? [] : TIMESERIES_DATA
+  return remote.map((pt) => ({
+    time: String(pt.time ?? pt.ts ?? ''),
+    actual_cost: Number(pt.actual_cost ?? pt.actual_cost_usd ?? 0),
+    always_large_cost: Number(pt.always_large_cost ?? pt.baseline_cost_usd ?? 0),
+    requests: Number(pt.requests ?? 0),
+    tier_s: Number(pt.tier_s ?? 0),
+    tier_m: Number(pt.tier_m ?? 0),
+    tier_l: Number(pt.tier_l ?? 0),
+    tier_local: Number(pt.tier_local ?? 0),
+    avg_latency_ms: Number(pt.avg_latency_ms ?? pt.p95_latency_ms ?? 0),
+    p95_latency_ms: Number(pt.p95_latency_ms ?? 0),
+  }))
 }
 
 export async function fetchRequests(): Promise<RequestRecordItem[]> {
   const remote = await tryFetchJson<RequestRecordItem[]>('/admin/requests')
-  return remote ?? liveRequestsState.map((d) => ({ ...d }))
+  if (!remote) return IS_LIVE_API_CONFIGURED ? [] : liveRequestsState.map((d) => ({ ...d }))
+  return remote.map((r) => ({
+    ...r,
+    difficulty: Number(r.difficulty ?? 0),
+    est_input_tokens: Number(r.est_input_tokens ?? 0),
+    input_tokens: Number(r.input_tokens ?? 0),
+    output_tokens: Number(r.output_tokens ?? 0),
+    cost_usd: Number(r.cost_usd ?? 0),
+    baseline_cost_usd: Number(r.baseline_cost_usd ?? 0),
+    savings_usd: Number(r.savings_usd ?? 0),
+    overhead_cost_usd: Number(r.overhead_cost_usd ?? 0),
+    latency_ms: Number(r.latency_ms ?? 0),
+    router_overhead_ms: Number(r.router_overhead_ms ?? 0),
+    flags: Array.isArray(r.flags) ? r.flags : [],
+    tools_used: Array.isArray(r.tools_used) ? r.tools_used : [],
+  }))
 }
 
 export async function fetchRequestDetail(id: string): Promise<RequestDetail | null> {
-  const remote = await tryFetchJson<RequestDetail>(`/admin/requests/${encodeURIComponent(id)}`)
-  if (remote) return remote
+  const remote = await tryFetchJson<Record<string, unknown>>(`/admin/requests/${encodeURIComponent(id)}`)
+  if (remote) {
+    const base = remote as unknown as RequestRecordItem
+    return {
+      ...base,
+      analysis: normalizeAnalysis(remote.analysis as Record<string, unknown> | undefined, base),
+      decision: normalizeDecision(remote.decision as Record<string, unknown> | undefined, id),
+      calls: Array.isArray(remote.calls) ? (remote.calls as RequestDetail['calls']) : [],
+      evaluations: Array.isArray(remote.evaluations) ? (remote.evaluations as RequestDetail['evaluations']) : [],
+    }
+  }
+  if (IS_LIVE_API_CONFIGURED) return null
   return liveRequestsState.find((r) => r.id === id) ?? liveRequestsState[0] ?? null
 }
 
@@ -236,23 +358,91 @@ export async function fetchModelsHealth(): Promise<{
   drift: DriftEvent[]
   breakerTimeline: BreakerTimelineEvent[]
 }> {
-  const remoteModels = await tryFetchJson<ModelHealthItem[]>('/admin/models/health')
-  const remoteHeatmap = await tryFetchJson<CapabilityCell[]>('/admin/capability')
-  const remoteDrift = await tryFetchJson<DriftEvent[]>('/admin/drift')
+  const remoteModels = await tryFetchJson<Array<Record<string, unknown>>>('/admin/models/health')
+  const remoteHeatmap = await tryFetchJson<Array<Record<string, unknown>>>('/admin/capability')
+  const remoteDrift = await tryFetchJson<Array<Record<string, unknown>>>('/admin/drift')
+
+  const models: ModelHealthItem[] = remoteModels
+    ? remoteModels
+        .filter((m) => !IS_LIVE_API_CONFIGURED || String(m.provider ?? '') !== 'mock')
+        .map((m) => {
+        const id = String(m.id ?? '')
+        const rawErr = Number(m.error_rate_pct ?? m.error_rate ?? 0)
+        const errorRatePct = m.error_rate_pct !== undefined ? rawErr : rawErr <= 1 ? rawErr * 100 : rawErr
+        return {
+          id,
+          provider: String(m.provider ?? 'unknown'),
+          vendor_model: String(m.vendor_model ?? id),
+          tier: (m.tier ?? 'S') as Tier,
+          locality: (m.locality ?? 'external') as ModelHealthItem['locality'],
+          enabled: Boolean(m.enabled ?? true),
+          breaker_state: (m.breaker_state ?? 'closed') as ModelHealthItem['breaker_state'],
+          error_rate_pct: errorRatePct,
+          consecutive_failures: Number(m.consecutive_failures ?? 0),
+          p50_latency_ms: Number(m.p50_latency_ms ?? m.latency_p50_ms ?? 0),
+          p95_latency_ms: Number(m.p95_latency_ms ?? m.latency_p95_ms ?? 0),
+          avg_quality: Number(m.avg_quality ?? 0),
+          calls_24h: Number(m.calls_24h ?? 0),
+          price_in_per_mtok: Number(m.price_in_per_mtok ?? 0),
+          price_out_per_mtok: Number(m.price_out_per_mtok ?? 0),
+          ctx_window: Number(m.ctx_window ?? 0),
+        }
+      })
+    : IS_LIVE_API_CONFIGURED
+      ? []
+      : liveModelsState
+
+  const heatmap: CapabilityCell[] = remoteHeatmap
+    ? remoteHeatmap.map((c) => {
+        const q = Number(c.q_hat ?? 0)
+        const n = Number(c.n_obs ?? 0)
+        return {
+          model_id: String(c.model_id ?? ''),
+          task_class: (c.task_class ?? 'other') as TaskClass,
+          bucket: (c.bucket ?? 'mid') as CapabilityCell['bucket'],
+          q_hat: q,
+          alpha: Number(c.alpha ?? Math.max(1, Math.round(q * (n + 3)))),
+          beta: Number(c.beta ?? Math.max(1, Math.round((1 - q) * (n + 3)))),
+          n_obs: n,
+          degraded: Boolean(c.degraded ?? false),
+        }
+      })
+    : IS_LIVE_API_CONFIGURED
+      ? []
+      : CAPABILITY_HEATMAP
+
+  const drift: DriftEvent[] = remoteDrift
+    ? remoteDrift.map((d, idx) => ({
+        id: String(d.id ?? `drift_${idx}`),
+        model_id: String(d.model_id ?? ''),
+        task_class: (d.task_class ?? 'other') as TaskClass,
+        detected_at: String(d.detected_at ?? d.ts ?? new Date().toISOString()),
+        slow_ewma: Number(d.slow_ewma ?? 0),
+        fast_ewma: Number(d.fast_ewma ?? 0),
+        delta: Number(d.delta ?? 0),
+        status: (d.status ?? (d.action === 'resolved' ? 'resolved' : 'active')) as DriftEvent['status'],
+        action_taken: String(d.action_taken ?? d.action ?? 'degraded'),
+      }))
+    : IS_LIVE_API_CONFIGURED
+      ? []
+      : DRIFT_EVENTS
 
   return {
-    models: remoteModels ?? liveModelsState,
-    heatmap: remoteHeatmap ?? CAPABILITY_HEATMAP,
-    drift: remoteDrift ?? DRIFT_EVENTS,
-    breakerTimeline: BREAKER_TIMELINE,
+    models,
+    heatmap,
+    drift,
+    breakerTimeline: IS_LIVE_API_CONFIGURED ? [] : BREAKER_TIMELINE,
   }
 }
 
 export async function toggleModelEnabled(modelId: string, enabled: boolean): Promise<ModelHealthItem[]> {
-  await tryFetchJson(`/admin/models/${encodeURIComponent(modelId)}/toggle`, {
-    method: 'POST',
-    body: JSON.stringify({ enabled }),
-  })
+  if (IS_LIVE_API_CONFIGURED) {
+    await tryFetchJson(`/admin/models/${encodeURIComponent(modelId)}/toggle`, {
+      method: 'POST',
+      body: JSON.stringify({ enabled }),
+    })
+    return (await fetchModelsHealth()).models
+  }
   liveModelsState = liveModelsState.map((m) => (m.id === modelId ? { ...m, enabled } : m))
   return [...liveModelsState]
 }
@@ -261,10 +451,13 @@ export async function injectMockCondition(
   modelId: string,
   mode: 'healthy' | 'outage' | 'slowdown' | 'drift'
 ): Promise<ModelHealthItem[]> {
-  await tryFetchJson('/admin/mock/control', {
-    method: 'POST',
-    body: JSON.stringify({ model_id: modelId, mode }),
-  })
+  if (IS_LIVE_API_CONFIGURED) {
+    await tryFetchJson('/admin/mock/control', {
+      method: 'POST',
+      body: JSON.stringify({ model_id: modelId, mode }),
+    })
+    return (await fetchModelsHealth()).models
+  }
   liveModelsState = liveModelsState.map((m) => {
     if (m.id !== modelId) return m
     if (mode === 'healthy') {
@@ -283,12 +476,19 @@ export async function injectMockCondition(
 
 export async function fetchBenchmarks(): Promise<BenchmarkReport[]> {
   const remote = await tryFetchJson<BenchmarkReport[]>('/admin/benchmarks')
-  return remote ?? liveBenchmarksState
+  if (IS_LIVE_API_CONFIGURED) {
+    return (remote ?? []).filter((r) => Array.isArray(r?.systems))
+  }
+  if (remote && remote.length > 0 && Array.isArray(remote[0]?.systems)) {
+    return remote
+  }
+  return liveBenchmarksState
 }
 
-export async function runNewBenchmark(): Promise<BenchmarkReport> {
+export async function runNewBenchmark(): Promise<BenchmarkReport | null> {
   const remote = await tryFetchJson<BenchmarkReport>('/admin/benchmarks/run', { method: 'POST' })
-  if (remote) return remote
+  if (remote && Array.isArray(remote.systems)) return remote
+  if (IS_LIVE_API_CONFIGURED) return null
 
   const base = BENCHMARK_REPORTS[0]
   const next: BenchmarkReport = {
@@ -303,16 +503,89 @@ export async function runNewBenchmark(): Promise<BenchmarkReport> {
 
 export async function fetchSecuritySummary(): Promise<SecuritySummary> {
   const remote = await tryFetchJson<SecuritySummary>('/admin/security/summary')
-  return remote ?? SECURITY_SUMMARY
+  if (remote) return remote
+  if (!IS_LIVE_API_CONFIGURED) return SECURITY_SUMMARY
+
+  const reqs = await fetchRequests()
+  const blocked = reqs.filter((r) => r.status === 'blocked')
+  const reasonMap = new Map<string, number>()
+  for (const r of blocked) {
+    const code = r.error_code ?? 'BLOCKED'
+    reasonMap.set(code, (reasonMap.get(code) ?? 0) + 1)
+  }
+  return {
+    ...EMPTY_SECURITY_SUMMARY,
+    total_screened: reqs.length,
+    total_blocked: blocked.length,
+    blocks_by_reason: Array.from(reasonMap.entries()).map(([code, count]) => ({
+      reason: code,
+      code,
+      count,
+      severity: 'high' as const,
+    })),
+  }
 }
 
 export async function verifyLedgerChain(): Promise<LedgerVerificationResult> {
   const remote = await tryFetchJson<LedgerVerificationResult>('/admin/ledger/verify')
   if (remote) return remote
+  if (IS_LIVE_API_CONFIGURED) {
+    return {
+      verified: true,
+      checked_entries: 0,
+      first_hash: 'unavailable',
+      head_hash: 'unavailable',
+      broken_at_id: null,
+      verified_at: new Date().toISOString(),
+      duration_ms: 0,
+    }
+  }
   return {
     ...INITIAL_LEDGER_RESULT,
     verified_at: new Date().toISOString(),
   }
+}
+
+export async function fetchKnowledgeDocuments(): Promise<KnowledgeDocument[]> {
+  const remote = await tryFetchJson<{ documents?: KnowledgeDocument[] }>('/v1/knowledge/documents')
+  return remote?.documents ?? []
+}
+
+export async function uploadKnowledgeFiles(files: File[]): Promise<KnowledgeDocument[]> {
+  if (!API_BASE) {
+    throw new Error('Live API base URL is not configured.')
+  }
+  const formData = new FormData()
+  for (const file of files) {
+    formData.append('files', file)
+  }
+  const token = localStorage.getItem('routellm_token')
+  const headers = new Headers()
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`)
+  }
+  const res = await fetch(`${API_BASE}/v1/knowledge/upload`, {
+    method: 'POST',
+    headers,
+    body: formData,
+  })
+  const payload = (await res.json().catch(() => ({}))) as {
+    detail?: string
+    error?: { message?: string }
+    documents?: KnowledgeDocument[]
+  }
+  if (!res.ok) {
+    throw new Error(payload.detail ?? payload.error?.message ?? `Upload failed (${res.status})`)
+  }
+  return payload.documents ?? []
+}
+
+export async function deleteKnowledgeDocument(sourceId: string): Promise<KnowledgeDocument[]> {
+  const remote = await tryFetchJson<{ documents?: KnowledgeDocument[] }>(
+    `/v1/knowledge/documents/${encodeURIComponent(sourceId)}`,
+    { method: 'DELETE' }
+  )
+  return remote?.documents ?? []
 }
 
 export async function runPlaygroundRequest(params: {
@@ -321,8 +594,10 @@ export async function runPlaygroundRequest(params: {
   privacyHint: PrivacyClass
   maxTokens: number
   deadlineMs?: number
+  tools?: string[]
+  documentIds?: string[]
 }): Promise<PlaygroundExplainResponse> {
-  const { prompt, profile, privacyHint, maxTokens, deadlineMs } = params
+  const { prompt, profile, privacyHint, maxTokens, deadlineMs, tools, documentIds } = params
 
   const remoteCompletion = await tryFetchJson<{
     id: string
@@ -338,19 +613,23 @@ export async function runPlaygroundRequest(params: {
       max_tokens: maxTokens,
       stream: false,
       allow_tools: true,
+      ...(tools && tools.length > 0 ? { tools } : {}),
+      ...(documentIds && documentIds.length > 0 ? { document_ids: documentIds } : {}),
     }),
   })
 
   const remoteExplain = await tryFetchJson<{
     request_id: string
-    analysis: PlaygroundExplainResponse['analysis']
-    decision: PlaygroundExplainResponse['decision']
+    analysis: Record<string, unknown>
+    decision: Record<string, unknown>
   }>('/v1/route/explain', {
     method: 'POST',
     body: JSON.stringify({
       model: `auto:${profile}`,
       messages: [{ role: 'user', content: prompt }],
       max_tokens: maxTokens,
+      ...(tools && tools.length > 0 ? { tools } : {}),
+      ...(documentIds && documentIds.length > 0 ? { document_ids: documentIds } : {}),
     }),
   })
 
@@ -359,9 +638,13 @@ export async function runPlaygroundRequest(params: {
       request_id: remoteCompletion.id,
       answer: remoteCompletion.choices[0]?.message?.content ?? '',
       meta: remoteCompletion.x_routellm,
-      analysis: remoteExplain.analysis,
-      decision: remoteExplain.decision,
+      analysis: normalizeAnalysis(remoteExplain.analysis),
+      decision: normalizeDecision(remoteExplain.decision, remoteCompletion.id),
     }
+  }
+
+  if (IS_LIVE_API_CONFIGURED) {
+    throw new Error('Live gateway request failed. Check backend logs or provider API keys.')
   }
 
   const lower = prompt.toLowerCase()

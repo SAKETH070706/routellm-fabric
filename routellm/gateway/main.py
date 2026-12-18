@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from routellm.analyzer import RequestAnalyzer
-from routellm.contracts.models import Guard, Tool
+from routellm.contracts.models import Guard, TaskClass, Tool
 from routellm.db.models import Tenant
 from routellm.db.writer import AsyncBatchedWriter, flush_ordered_records
 from routellm.evaluation import BetaCapabilityStore, InMemoryBackend, InMemoryCache, SyncGate
@@ -53,8 +53,41 @@ from routellm.tools import CalculatorTool, KnowledgeSearchTool, WebSearchTool
 
 install_log_redaction()
 
+if "PYTEST_CURRENT_TEST" not in os.environ:
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv()
+    except ImportError:
+        pass
+
 _config_dir = Path(os.environ.get("ROUTELLM_CONFIG_DIR", "config"))
 _config_store = ConfigStore(_config_dir)
+
+if "PYTEST_CURRENT_TEST" not in os.environ:
+    # Auto-enable OpenRouter free-tier models when OPENROUTER_API_KEY is present,
+    # and skip unkeyed external providers when another keyed external provider exists.
+    _specs = _config_store.current.models.models
+    for _spec in _specs:
+        if (
+            _spec.provider == "openrouter"
+            and _spec.api_key_env
+            and os.environ.get(_spec.api_key_env)
+        ):
+            _spec.enabled = True
+    _has_keyed_external = any(
+        _spec.enabled
+        and _spec.locality == "external"
+        and _spec.api_key_env
+        and os.environ.get(_spec.api_key_env)
+        for _spec in _specs
+    )
+    if _has_keyed_external:
+        for _spec in _specs:
+            if _spec.api_key_env and not os.environ.get(_spec.api_key_env):
+                _spec.enabled = False
+            elif _spec.provider in ("mock", "ollama"):
+                _spec.enabled = False
 _mock_provider = MockProvider()
 _redis_url = os.environ.get("REDIS_URL")
 _database_url = os.environ.get("DATABASE_URL")
@@ -96,13 +129,41 @@ _executor = OpenAICompatibleExecutor(
     breaker=_breaker,
     mock_provider=_mock_provider,
 )
-_capability_store = BetaCapabilityStore(backend=InMemoryBackend(), cache=InMemoryCache())
+_prior_overrides: dict[tuple[str, str, str], tuple[float, float]] = {}
+if "PYTEST_CURRENT_TEST" not in os.environ:
+    for _spec in _config_store.current.models.models:
+        for _bucket, _ab in _spec.priors.items():
+            if len(_ab) == 2 and _ab[0] > 0 and _ab[1] > 0:
+                for _tc in TaskClass:
+                    _prior_overrides[(_spec.id, _tc.value, _bucket)] = (
+                        float(_ab[0]),
+                        float(_ab[1]),
+                    )
+
+_capability_store = BetaCapabilityStore(
+    backend=InMemoryBackend(),
+    cache=InMemoryCache(),
+    prior_overrides=_prior_overrides or None,
+)
 _evaluator = SyncGate()
 _analyzer = RequestAnalyzer()
+_web_cfg = _config_store.current.tools.tools.get("web_search")
+_kb_cfg = _config_store.current.tools.tools.get("kb_retrieval")
+_docs_dir = _config_dir.parent / "docs"
+_uploads_dir = _config_dir.parent / "data" / "uploads"
 _tools: dict[str, Tool] = {
     "calculator": CalculatorTool(),
-    "kb_retrieval": KnowledgeSearchTool(),
-    "web_search": WebSearchTool(enabled=False),
+    "kb_retrieval": KnowledgeSearchTool(
+        knowledge_dir=_docs_dir if _docs_dir.exists() else None,
+        upload_dir=_uploads_dir,
+        top_k=max(6, _kb_cfg.top_k if _kb_cfg else 6),
+        chunk_size=700,
+        overlap=120,
+    ),
+    "web_search": WebSearchTool(
+        enabled=bool(_web_cfg.enabled) if _web_cfg else False,
+        timeout_s=_web_cfg.timeout_s if _web_cfg else 5.0,
+    ),
 }
 _telemetry = AdminTelemetryStore()
 _auth_enabled = os.environ.get("ROUTELLM_AUTH_ENABLED", "").lower() in ("1", "true", "yes")

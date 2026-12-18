@@ -5,17 +5,19 @@ import type { AuthUser } from '@/types/routellm'
 interface AuthContextValue {
   user: AuthUser | null
   isAuthenticated: boolean
+  isAdmin: boolean
   theme: 'light' | 'dark'
   toggleTheme: () => void
   login: (email: string, password: string) => Promise<void>
+  switchRole: (role: AuthUser['role']) => void
   logout: () => void
 }
 
 const AuthContext = React.createContext<AuthContextValue | null>(null)
 
-const STORAGE_USER_KEY = 'routellm_user'
+const STORAGE_USER_KEY = 'routellm_user_v2'
 const STORAGE_TOKEN_KEY = 'routellm_token'
-const STORAGE_THEME_KEY = 'routellm_theme'
+const STORAGE_THEME_KEY = 'routellm_theme_mode'
 
 function getInitialUser(): AuthUser | null {
   try {
@@ -25,11 +27,11 @@ function getInitialUser(): AuthUser | null {
     // ignore corrupted storage
   }
   return {
-    email: 'admin@routellm.local',
-    name: 'Platform Admin',
-    role: 'admin',
-    tenantId: 'acme-prod',
-    token: 'demo-jwt-admin',
+    email: 'user@routellm.local',
+    name: 'Standard User',
+    role: 'viewer',
+    tenantId: 'default',
+    token: 'demo-jwt-viewer',
   }
 }
 
@@ -37,7 +39,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<AuthUser | null>(getInitialUser)
   const [theme, setTheme] = React.useState<'light' | 'dark'>(() => {
     const saved = localStorage.getItem(STORAGE_THEME_KEY)
-    return saved === 'light' ? 'light' : 'dark'
+    return saved === 'dark' ? 'dark' : 'light'
   })
 
   React.useEffect(() => {
@@ -61,6 +63,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(STORAGE_TOKEN_KEY, authenticated.token)
   }, [])
 
+  const switchRole = React.useCallback((role: AuthUser['role']) => {
+    const nextUser: AuthUser =
+      role === 'admin'
+        ? {
+            email: 'admin@routellm.local',
+            name: 'Platform Admin',
+            role: 'admin',
+            tenantId: 'acme-prod',
+            token: `demo-jwt-admin-${Date.now()}`,
+          }
+        : {
+            email: 'user@routellm.local',
+            name: 'Standard User',
+            role: 'viewer',
+            tenantId: 'default',
+            token: `demo-jwt-viewer-${Date.now()}`,
+          }
+    setUser(nextUser)
+    localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(nextUser))
+    localStorage.setItem(STORAGE_TOKEN_KEY, nextUser.token)
+  }, [])
+
   const logout = React.useCallback(() => {
     setUser(null)
     localStorage.removeItem(STORAGE_USER_KEY)
@@ -71,12 +95,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       user,
       isAuthenticated: user !== null,
+      isAdmin: user?.role === 'admin',
       theme,
       toggleTheme,
       login,
+      switchRole,
       logout,
     }),
-    [user, theme, toggleTheme, login, logout]
+    [user, theme, toggleTheme, login, switchRole, logout]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -3,7 +3,7 @@ baseline_model: ext-large
 models:
   - id: ext-small
     provider: groq
-    vendor_model: llama-3.1-8b-instant
+    vendor_model: openai/gpt-oss-20b
     tier: S
     locality: external
     base_url: https://api.groq.com/openai/v1
@@ -17,7 +17,7 @@ models:
 
   - id: ext-small-2
     provider: gemini
-    vendor_model: gemini-2.5-flash-lite
+    vendor_model: gemini-3.5-flash-lite
     tier: S
     locality: external
     base_url: https://generativelanguage.googleapis.com/v1beta/openai/
@@ -31,7 +31,7 @@ models:
 
   - id: ext-medium
     provider: gemini
-    vendor_model: gemini-2.5-flash
+    vendor_model: gemini-3.5-flash
     tier: M
     locality: external
     base_url: https://generativelanguage.googleapis.com/v1beta/openai/
@@ -45,7 +45,7 @@ models:
 
   - id: ext-medium-2
     provider: groq
-    vendor_model: qwen/qwen3-32b
+    vendor_model: qwen/qwen3.8-27b
     tier: M
     locality: external
     base_url: https://api.groq.com/openai/v1
@@ -59,7 +59,7 @@ models:
 
   - id: ext-large
     provider: groq
-    vendor_model: llama-3.3-70b-versatile
+    vendor_model: openai/gpt-oss-120b
     tier: L
     locality: external
     base_url: https://api.groq.com/openai/v1
@@ -74,7 +74,7 @@ models:
 
   - id: ext-large-2
     provider: gemini
-    vendor_model: gemini-2.5-pro
+    vendor_model: gemini-flash-latest
     tier: L
     locality: external
     base_url: https://generativelanguage.googleapis.com/v1beta/openai/
@@ -99,6 +99,67 @@ models:
     max_output: 1024
     timeout_s: 45.0
     priors: {low: [7, 3], mid: [3, 7], high: [1, 9]}
+
+  - id: openrouter-s
+    provider: openrouter
+    vendor_model: liquid/lfm-3-1.7b:free
+    tier: S
+    locality: external
+    enabled: false
+    base_url: https://openrouter.ai/api/v1
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+    ctx_window: 32768
+    max_output: 2048
+    timeout_s: 20.0
+    api_key_env: OPENROUTER_API_KEY
+    priors: {low: [9, 1], mid: [6, 4], high: [3, 7]}
+
+  - id: openrouter-m
+    provider: openrouter
+    vendor_model: nvidia/nemotron-3.5-lightning:free
+    tier: M
+    locality: external
+    enabled: false
+    base_url: https://openrouter.ai/api/v1
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+    ctx_window: 65536
+    max_output: 4096
+    timeout_s: 30.0
+    api_key_env: OPENROUTER_API_KEY
+    priors: {low: [9, 1], mid: [8, 2], high: [6, 4]}
+
+  - id: openrouter-l
+    provider: openrouter
+    vendor_model: nvidia/nemotron-3-ultra-550b-a55b:free
+    tier: L
+    locality: external
+    enabled: false
+    base_url: https://openrouter.ai/api/v1
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+    ctx_window: 131072
+    max_output: 4096
+    timeout_s: 60.0
+    supports_tools: true
+    api_key_env: OPENROUTER_API_KEY
+    priors: {low: [9, 1], mid: [9, 1], high: [8, 2]}
+
+  - id: mistral-s
+    provider: mistral
+    vendor_model: ministral-8b-latest
+    tier: S
+    locality: external
+    enabled: false
+    base_url: https://api.mistral.ai/v1
+    price_in_per_mtok: 0.10
+    price_out_per_mtok: 0.10
+    ctx_window: 32768
+    max_output: 2048
+    timeout_s: 20.0
+    api_key_env: MISTRAL_API_KEY
+    priors: {low: [8, 2], mid: [6, 4], high: [3, 7]}
 
   - id: mock-s
     provider: mock

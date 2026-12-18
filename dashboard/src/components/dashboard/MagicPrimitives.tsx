@@ -12,7 +12,7 @@ interface SpotlightCardProps extends React.ComponentProps<'div'> {
  */
 export function SpotlightCard({
   className,
-  spotlightColor = 'rgba(59, 130, 246, 0.11)',
+  spotlightColor = 'rgba(37, 99, 235, 0.12)',
   children,
   onMouseMove,
   onMouseLeave,
@@ -68,10 +68,10 @@ export function ShineBorder({
   ...props
 }: ShineBorderProps) {
   const gradients: Record<NonNullable<ShineBorderProps['tone']>, string> = {
-    primary: 'from-blue-500/40 via-indigo-400/20 to-cyan-500/40',
-    emerald: 'from-emerald-500/45 via-teal-400/15 to-emerald-500/45',
-    amber: 'from-amber-500/45 via-orange-400/15 to-amber-500/45',
-    rose: 'from-rose-500/45 via-pink-400/15 to-rose-500/45',
+    primary: 'from-blue-600/50 via-sky-400/30 to-blue-600/50',
+    emerald: 'from-blue-500/45 via-sky-400/25 to-blue-500/45',
+    amber: 'from-blue-600/45 via-blue-300/25 to-blue-600/45',
+    rose: 'from-destructive/55 via-blue-500/25 to-destructive/55',
   }
 
   return (

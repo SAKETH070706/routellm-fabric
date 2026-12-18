@@ -22,20 +22,36 @@ export default function RequestDetails() {
   const navigate = useNavigate()
   const [detail, setDetail] = React.useState<RequestDetail | null>(null)
   const [list, setList] = React.useState<RequestRecordItem[]>([])
+  const [loaded, setLoaded] = React.useState(false)
 
   React.useEffect(() => {
-    fetchRequests().then(setList)
-  }, [])
-
-  React.useEffect(() => {
-    const targetId = id ?? 'req_9f2a8c41b01e'
-    fetchRequestDetail(targetId).then(setDetail)
+    let active = true
+    fetchRequests().then((reqs) => {
+      if (!active) return
+      setList(reqs)
+      const targetId = id ?? reqs[0]?.id
+      if (!targetId) {
+        setDetail(null)
+        setLoaded(true)
+        return
+      }
+      fetchRequestDetail(targetId).then((d) => {
+        if (!active) return
+        setDetail(d)
+        setLoaded(true)
+      })
+    })
+    return () => {
+      active = false
+    }
   }, [id])
 
   if (!detail) {
     return (
       <Card className="p-8 text-center text-sm text-muted-foreground">
-        Loading request trace...
+        {loaded
+          ? 'No processed requests yet. Send a message in Playground to inspect its trace.'
+          : 'Loading request trace...'}
       </Card>
     )
   }
@@ -89,7 +105,7 @@ export default function RequestDetails() {
         aria-label="Request Trace Summary"
         className="grid auto-rows-fr grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
       >
-        <Card className="h-full rounded-xl border-2 border-cyan-500/35 bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-cyan-500/65 hover:shadow-md dark:border-cyan-400/35 dark:bg-[#0b0d12] dark:shadow-[0_6px_18px_-8px_rgba(0,0,0,0.75),0_0_16px_-8px_rgba(34,211,238,0.22)] dark:hover:border-cyan-400/65 dark:hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.85),0_0_22px_-6px_rgba(34,211,238,0.36)]">
+        <Card className="h-full rounded-xl border border-border bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md">
           <CardContent className="space-y-1">
             <p className="text-[11px] font-medium text-muted-foreground">Chosen Model</p>
             <p className="font-mono text-base font-semibold sm:text-lg">
@@ -102,7 +118,7 @@ export default function RequestDetails() {
           </CardContent>
         </Card>
 
-        <Card className="h-full rounded-xl border-2 border-cyan-500/35 bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-cyan-500/65 hover:shadow-md dark:border-cyan-400/35 dark:bg-[#0b0d12] dark:shadow-[0_6px_18px_-8px_rgba(0,0,0,0.75),0_0_16px_-8px_rgba(34,211,238,0.22)] dark:hover:border-cyan-400/65 dark:hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.85),0_0_22px_-6px_rgba(34,211,238,0.36)]">
+        <Card className="h-full rounded-xl border border-border bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md">
           <CardContent className="space-y-1">
             <p className="text-[11px] font-medium text-muted-foreground">Cost vs Baseline</p>
             <p className="font-mono text-base font-semibold tabular-nums sm:text-lg">
@@ -114,7 +130,7 @@ export default function RequestDetails() {
           </CardContent>
         </Card>
 
-        <Card className="h-full rounded-xl border-2 border-cyan-500/35 bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-cyan-500/65 hover:shadow-md dark:border-cyan-400/35 dark:bg-[#0b0d12] dark:shadow-[0_6px_18px_-8px_rgba(0,0,0,0.75),0_0_16px_-8px_rgba(34,211,238,0.22)] dark:hover:border-cyan-400/65 dark:hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.85),0_0_22px_-6px_rgba(34,211,238,0.36)]">
+        <Card className="h-full rounded-xl border border-border bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md">
           <CardContent className="space-y-1">
             <p className="text-[11px] font-medium text-muted-foreground">End-to-End Latency</p>
             <p className="font-mono text-base font-semibold tabular-nums sm:text-lg">
@@ -127,7 +143,7 @@ export default function RequestDetails() {
           </CardContent>
         </Card>
 
-        <Card className="h-full rounded-xl border-2 border-cyan-500/35 bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-cyan-500/65 hover:shadow-md dark:border-cyan-400/35 dark:bg-[#0b0d12] dark:shadow-[0_6px_18px_-8px_rgba(0,0,0,0.75),0_0_16px_-8px_rgba(34,211,238,0.22)] dark:hover:border-cyan-400/65 dark:hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.85),0_0_22px_-6px_rgba(34,211,238,0.36)]">
+        <Card className="h-full rounded-xl border border-border bg-card py-3 ring-0 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md">
           <CardContent className="space-y-1">
             <p className="text-[11px] font-medium text-muted-foreground">Flags &amp; Tools</p>
             <div className="flex flex-wrap gap-1 pt-0.5">

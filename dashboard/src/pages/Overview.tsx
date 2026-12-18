@@ -31,8 +31,12 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { MetricCard } from '@/components/dashboard/MetricCard'
+import { DecisionTracePanel } from '@/components/dashboard/DecisionTracePanel'
 import { ShineBorder } from '@/components/dashboard/MagicPrimitives'
+import { NumberTicker } from '@/components/dashboard/NumberTicker'
 import { CostComparisonChart, TierMixChart } from '@/components/dashboard/OverviewCharts'
+import { useAuth } from '@/context/AuthContext'
+import { usePlaygroundControls } from '@/context/PlaygroundContext'
 import {
   BreakerBadge,
   ProfileBadge,
@@ -42,6 +46,7 @@ import {
 import {
   fetchModelsHealth,
   fetchOverviewStats,
+  fetchRequestDetail,
   fetchRequests,
   fetchSecuritySummary,
   fetchTimeseries,
@@ -50,6 +55,7 @@ import {
 import type {
   ModelHealthItem,
   OverviewStats,
+  PlaygroundExplainResponse,
   RequestRecordItem,
   SecuritySummary,
   TimeseriesPoint,
@@ -68,11 +74,14 @@ function computeHalfDeltaPct(values: number[]): number | null {
 }
 
 export default function Overview() {
+  const { isAdmin } = useAuth()
+  const { latestTrace } = usePlaygroundControls()
   const [stats, setStats] = React.useState<OverviewStats | null>(null)
   const [series, setSeries] = React.useState<TimeseriesPoint[]>([])
   const [recent, setRecent] = React.useState<RequestRecordItem[]>([])
   const [models, setModels] = React.useState<ModelHealthItem[]>([])
   const [security, setSecurity] = React.useState<SecuritySummary | null>(null)
+  const [fallbackTrace, setFallbackTrace] = React.useState<PlaygroundExplainResponse | null>(null)
 
   React.useEffect(() => {
     let active = true
@@ -82,18 +91,44 @@ export default function Overview() {
       fetchRequests(),
       fetchModelsHealth(),
       fetchSecuritySummary(),
-    ]).then(([s, ts, reqs, mh, sec]) => {
+    ]).then(async ([s, ts, reqs, mh, sec]) => {
       if (!active) return
       setStats(s)
       setSeries(ts)
       setRecent(reqs.slice(0, 6))
       setModels(mh.models)
       setSecurity(sec)
+
+      if (!latestTrace && reqs[0]) {
+        const detail = await fetchRequestDetail(reqs[0].id)
+        if (!active || !detail) return
+        setFallbackTrace({
+          request_id: detail.id,
+          answer: detail.response_preview,
+          meta: {
+            decision_id: detail.decision.decision_id,
+            model_id: detail.final_model_id ?? detail.decision.chosen_model_id ?? 'none',
+            tier: detail.tier ?? 'S',
+            cost_usd: detail.cost_usd,
+            baseline_cost_usd: detail.baseline_cost_usd,
+            savings_usd: detail.savings_usd,
+            latency_ms: detail.latency_ms,
+            hops: detail.hops,
+            cache_hit: detail.cache_hit,
+            flags: detail.flags,
+            tools_used: detail.tools_used,
+          },
+          analysis: detail.analysis,
+          decision: detail.decision,
+        })
+      }
     })
     return () => {
       active = false
     }
-  }, [])
+  }, [latestTrace])
+
+  const activeTrace = latestTrace ?? fallbackTrace
 
   const providerSummary = React.useMemo(() => {
     const grouped = new Map<
@@ -197,13 +232,13 @@ export default function Overview() {
   return (
     <div className="space-y-6">
       {!IS_LIVE_API_CONFIGURED && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-cyan-500/20 bg-cyan-500/5 px-3.5 py-2 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/25 bg-card px-3.5 py-2 text-xs text-muted-foreground">
           <span>
             Displaying deterministic demo telemetry matching{' '}
             <span className="font-mono text-foreground">config/models.yaml</span> and{' '}
             <span className="font-mono text-foreground">config/policies.yaml</span>.
           </span>
-          <Link to="/playground" className="font-medium text-cyan-500 hover:underline dark:text-cyan-400">
+          <Link to="/playground" className="font-medium text-primary hover:underline">
             Test live routing in Playground &rarr;
           </Link>
         </div>
@@ -485,6 +520,82 @@ export default function Overview() {
         <TierMixChart data={series} />
       </section>
 
+      {activeTrace && (
+        <section aria-label="Latest Route and Explain Trace" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold">Latest Route &amp; Explain Trace</h2>
+              <p className="text-xs text-muted-foreground">
+                Request <span className="font-mono">{activeTrace.request_id}</span> &middot; Live
+                selection, cost savings, M3 analysis, and hard-filter rejections
+              </p>
+            </div>
+            <Link to="/playground">
+              <Button variant="outline" size="sm" className="gap-1">
+                Open Chatbot
+                <ArrowRight className="size-3.5" />
+              </Button>
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ShineBorder tone="primary">
+              <Card className="h-full border-0 py-3 ring-0">
+                <CardContent className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Selected Model</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-mono text-base font-semibold">
+                      {activeTrace.meta.model_id}
+                    </span>
+                    <TierBadge tier={activeTrace.meta.tier} />
+                  </div>
+                </CardContent>
+              </Card>
+            </ShineBorder>
+            <Card className="py-3">
+              <CardContent className="space-y-1">
+                <p className="text-xs text-muted-foreground">Actual Cost</p>
+                <p className="font-mono text-lg font-semibold tabular-nums">
+                  ${activeTrace.meta.cost_usd.toFixed(6)}
+                </p>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  Baseline: ${activeTrace.meta.baseline_cost_usd.toFixed(6)}
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="py-3">
+              <CardContent className="space-y-1">
+                <p className="text-xs text-muted-foreground">Cost Savings</p>
+                <p className="font-mono text-lg font-semibold text-primary tabular-nums">
+                  ${activeTrace.meta.savings_usd.toFixed(6)}
+                </p>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  {(
+                    (activeTrace.meta.savings_usd /
+                      Math.max(activeTrace.meta.baseline_cost_usd, 1e-9)) *
+                    100
+                  ).toFixed(1)}
+                  % saved vs ext-large
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="py-3">
+              <CardContent className="space-y-1">
+                <p className="text-xs text-muted-foreground">Latency &amp; Hops</p>
+                <p className="font-mono text-lg font-semibold tabular-nums">
+                  <NumberTicker value={activeTrace.meta.latency_ms} suffix=" ms" />
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {activeTrace.meta.hops} hop(s)
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          <DecisionTracePanel analysis={activeTrace.analysis} decision={activeTrace.decision} />
+        </section>
+      )}
+
       <section aria-label="Provider Health and Active Alerts" className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader className="flex flex-row items-center justify-between gap-2">
@@ -497,12 +608,14 @@ export default function Overview() {
                 Live circuit-breaker posture across configured upstream and local providers
               </CardDescription>
             </div>
-            <Link to="/models">
-              <Button variant="outline" size="sm" className="gap-1">
-                Models &amp; Heatmap
-                <ArrowRight className="size-3.5" />
-              </Button>
-            </Link>
+            {isAdmin && (
+              <Link to="/models">
+                <Button variant="outline" size="sm" className="gap-1">
+                  Models &amp; Heatmap
+                  <ArrowRight className="size-3.5" />
+                </Button>
+              </Link>
+            )}
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
             {providerSummary.map((prov) => {
@@ -605,12 +718,14 @@ export default function Overview() {
               Latest gateway decisions with model selection, token counts, and cost vs baseline
             </CardDescription>
           </div>
-          <Link to="/live">
-            <Button variant="outline" size="sm" className="gap-1">
-              Live Stream
-              <ArrowRight className="size-3.5" />
-            </Button>
-          </Link>
+          {isAdmin && (
+            <Link to="/live">
+              <Button variant="outline" size="sm" className="gap-1">
+                Live Stream
+                <ArrowRight className="size-3.5" />
+              </Button>
+            </Link>
+          )}
         </CardHeader>
         <CardContent>
           <Table>
@@ -627,7 +742,14 @@ export default function Overview() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {recent.map((req) => (
+              {recent.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="py-8 text-center text-xs text-muted-foreground">
+                    No processed requests yet. Send a message in Chatbot to see live gateway logs.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                recent.map((req) => (
                 <TableRow key={req.id}>
                   <TableCell>
                     <Link
@@ -668,14 +790,21 @@ export default function Overview() {
                     <StatusBadge status={req.status} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <Link to={`/requests/${req.id}`}>
-                      <Button variant="ghost" size="xs">
-                        Trace
-                      </Button>
-                    </Link>
+                    {isAdmin ? (
+                      <Link to={`/requests/${req.id}`}>
+                        <Button variant="ghost" size="xs">
+                          Trace
+                        </Button>
+                      </Link>
+                    ) : (
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {req.latency_ms} ms
+                      </span>
+                    )}
                   </TableCell>
                 </TableRow>
-              ))}
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

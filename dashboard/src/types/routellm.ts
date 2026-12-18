@@ -332,3 +332,10 @@ export interface PlaygroundExplainResponse {
   analysis: AnalysisSummary
   decision: RouteDecision
 }
+
+export interface KnowledgeDocument {
+  source_id: string
+  char_count: number
+  chunk_count: number
+  uploaded: boolean
+}

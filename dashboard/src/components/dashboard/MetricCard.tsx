@@ -34,6 +34,14 @@ interface MetricCardProps {
   spotlight?: boolean
 }
 
+const UNIFIED_SURFACE =
+  'border-border bg-card shadow-sm dark:shadow-[0_6px_22px_-12px_rgba(37,99,235,0.2)]'
+const UNIFIED_GLOW_HOVER =
+  'hover:border-primary/55 hover:shadow-md dark:hover:border-primary/65 dark:hover:shadow-[0_10px_28px_-10px_rgba(59,130,246,0.34)]'
+const UNIFIED_ICON_BADGE =
+  'border-primary/25 bg-primary/10 text-primary'
+const UNIFIED_GAUGE_STROKE = 'text-primary'
+
 const ROW_THEME_STYLES: Record<
   MetricRowTheme,
   {
@@ -44,33 +52,27 @@ const ROW_THEME_STYLES: Record<
   }
 > = {
   cyan: {
-    surface:
-      'border-cyan-500/25 bg-[linear-gradient(180deg,rgba(6,182,212,0.09)_0%,rgba(255,255,255,0.96)_60%)] dark:border-cyan-400/25 dark:bg-[linear-gradient(180deg,rgba(6,182,212,0.16)_0%,rgba(12,17,24,0.94)_56%,rgba(8,10,14,0.98)_100%)] dark:shadow-[0_0_24px_-10px_rgba(34,211,238,0.28)]',
-    glowHover:
-      'hover:border-cyan-500/45 dark:hover:border-cyan-400/50 dark:hover:shadow-[0_0_30px_-6px_rgba(34,211,238,0.45)]',
-    iconBadge:
-      'border-cyan-500/25 bg-cyan-500/12 text-cyan-600 dark:border-cyan-400/25 dark:bg-cyan-400/12 dark:text-cyan-300',
-    gaugeStroke: 'text-cyan-500 dark:text-cyan-400',
+    surface: UNIFIED_SURFACE,
+    glowHover: UNIFIED_GLOW_HOVER,
+    iconBadge: UNIFIED_ICON_BADGE,
+    gaugeStroke: UNIFIED_GAUGE_STROKE,
   },
   violet: {
-    surface:
-      'border-violet-500/25 bg-[linear-gradient(180deg,rgba(139,92,246,0.09)_0%,rgba(255,255,255,0.96)_60%)] dark:border-violet-400/25 dark:bg-[linear-gradient(180deg,rgba(139,92,246,0.17)_0%,rgba(15,12,24,0.94)_56%,rgba(9,9,13,0.98)_100%)] dark:shadow-[0_0_24px_-10px_rgba(167,139,250,0.28)]',
-    glowHover:
-      'hover:border-violet-500/45 dark:hover:border-violet-400/50 dark:hover:shadow-[0_0_30px_-6px_rgba(167,139,250,0.45)]',
-    iconBadge:
-      'border-violet-500/25 bg-violet-500/12 text-violet-600 dark:border-violet-400/25 dark:bg-violet-400/12 dark:text-violet-300',
-    gaugeStroke: 'text-violet-500 dark:text-violet-400',
+    surface: UNIFIED_SURFACE,
+    glowHover: UNIFIED_GLOW_HOVER,
+    iconBadge: UNIFIED_ICON_BADGE,
+    gaugeStroke: UNIFIED_GAUGE_STROKE,
   },
   amber: {
-    surface:
-      'border-amber-500/25 bg-[linear-gradient(180deg,rgba(245,158,11,0.09)_0%,rgba(255,255,255,0.96)_60%)] dark:border-amber-400/25 dark:bg-[linear-gradient(180deg,rgba(245,158,11,0.16)_0%,rgba(20,14,10,0.94)_56%,rgba(10,9,8,0.98)_100%)] dark:shadow-[0_0_24px_-10px_rgba(251,191,36,0.26)]',
-    glowHover:
-      'hover:border-amber-500/45 dark:hover:border-amber-400/50 dark:hover:shadow-[0_0_30px_-6px_rgba(251,191,36,0.42)]',
-    iconBadge:
-      'border-amber-500/25 bg-amber-500/12 text-amber-600 dark:border-amber-400/25 dark:bg-amber-400/12 dark:text-amber-300',
-    gaugeStroke: 'text-amber-500 dark:text-amber-400',
+    surface: UNIFIED_SURFACE,
+    glowHover: UNIFIED_GLOW_HOVER,
+    iconBadge: UNIFIED_ICON_BADGE,
+    gaugeStroke: UNIFIED_GAUGE_STROKE,
   },
 }
+
+const OVERVIEW_ACCENT_SURFACE =
+  'border border-border bg-card shadow-sm hover:border-primary/55 hover:shadow-md dark:bg-card dark:shadow-[0_6px_20px_-10px_rgba(37,99,235,0.18)] dark:hover:border-primary/65 dark:hover:shadow-[0_10px_26px_-10px_rgba(59,130,246,0.34)]'
 
 const OVERVIEW_ACCENT_STYLES: Record<
   MetricRowTheme,
@@ -80,22 +82,16 @@ const OVERVIEW_ACCENT_STYLES: Record<
   }
 > = {
   cyan: {
-    surface:
-      'border border-cyan-500/30 bg-[linear-gradient(180deg,rgba(6,182,212,0.12)_0%,rgba(255,255,255,0.98)_65%)] shadow-sm hover:border-cyan-500/60 hover:shadow-md dark:border-cyan-400/30 dark:bg-[linear-gradient(180deg,rgba(14,116,144,0.34)_0%,rgba(11,36,48,0.88)_48%,rgba(8,14,20,0.98)_100%)] dark:shadow-[0_6px_22px_-10px_rgba(6,182,212,0.34),0_4px_14px_-6px_rgba(0,0,0,0.75)] dark:hover:border-cyan-300/60 dark:hover:shadow-[0_10px_28px_-8px_rgba(6,182,212,0.5),0_6px_18px_-6px_rgba(0,0,0,0.85)]',
-    iconBadge:
-      'border-cyan-500/25 bg-cyan-500/15 text-cyan-600 dark:border-cyan-400/30 dark:bg-cyan-500/20 dark:text-cyan-300',
+    surface: OVERVIEW_ACCENT_SURFACE,
+    iconBadge: UNIFIED_ICON_BADGE,
   },
   violet: {
-    surface:
-      'border border-violet-500/30 bg-[linear-gradient(180deg,rgba(139,92,246,0.12)_0%,rgba(255,255,255,0.98)_65%)] shadow-sm hover:border-violet-500/60 hover:shadow-md dark:border-violet-400/30 dark:bg-[linear-gradient(180deg,rgba(109,40,217,0.34)_0%,rgba(30,17,56,0.88)_48%,rgba(12,9,20,0.98)_100%)] dark:shadow-[0_6px_22px_-10px_rgba(139,92,246,0.34),0_4px_14px_-6px_rgba(0,0,0,0.75)] dark:hover:border-violet-300/60 dark:hover:shadow-[0_10px_28px_-8px_rgba(139,92,246,0.5),0_6px_18px_-6px_rgba(0,0,0,0.85)]',
-    iconBadge:
-      'border-violet-500/25 bg-violet-500/15 text-violet-600 dark:border-violet-400/30 dark:bg-violet-500/20 dark:text-violet-300',
+    surface: OVERVIEW_ACCENT_SURFACE,
+    iconBadge: UNIFIED_ICON_BADGE,
   },
   amber: {
-    surface:
-      'border border-amber-500/30 bg-[linear-gradient(180deg,rgba(245,158,11,0.12)_0%,rgba(255,255,255,0.98)_65%)] shadow-sm hover:border-amber-500/60 hover:shadow-md dark:border-amber-400/30 dark:bg-[linear-gradient(180deg,rgba(180,83,9,0.34)_0%,rgba(46,24,10,0.88)_48%,rgba(16,11,7,0.98)_100%)] dark:shadow-[0_6px_22px_-10px_rgba(245,158,11,0.32),0_4px_14px_-6px_rgba(0,0,0,0.75)] dark:hover:border-amber-300/60 dark:hover:shadow-[0_10px_28px_-8px_rgba(245,158,11,0.48),0_6px_18px_-6px_rgba(0,0,0,0.85)]',
-    iconBadge:
-      'border-amber-500/25 bg-amber-500/15 text-amber-600 dark:border-amber-400/30 dark:bg-amber-500/20 dark:text-amber-300',
+    surface: OVERVIEW_ACCENT_SURFACE,
+    iconBadge: UNIFIED_ICON_BADGE,
   },
 }
 
@@ -217,11 +213,7 @@ export function MetricCard({
 
   const overviewTheme = OVERVIEW_ACCENT_STYLES[rowTheme]
   const overviewGaugeColor =
-    deltaTone === 'positive'
-      ? 'text-emerald-500 dark:text-emerald-400'
-      : deltaTone === 'negative'
-        ? 'text-rose-500 dark:text-rose-400'
-        : theme.gaugeStroke
+    deltaTone === 'negative' ? 'text-destructive' : theme.gaugeStroke
 
   return (
     <Card
@@ -302,8 +294,8 @@ export function MetricCard({
               <span
                 className={cn(
                   'inline-flex shrink-0 items-center gap-1 font-semibold tabular-nums',
-                  deltaTone === 'positive' && 'text-emerald-600 dark:text-emerald-400',
-                  deltaTone === 'negative' && 'text-rose-600 dark:text-rose-400',
+                  deltaTone === 'positive' && 'text-primary',
+                  deltaTone === 'negative' && 'text-destructive',
                   deltaTone === 'neutral' && 'text-muted-foreground'
                 )}
               >
@@ -316,8 +308,8 @@ export function MetricCard({
               <span
                 className={cn(
                   'inline-flex items-center gap-1 font-medium tabular-nums',
-                  deltaTone === 'positive' && 'text-emerald-600 dark:text-emerald-400',
-                  deltaTone === 'negative' && 'text-rose-600 dark:text-rose-400',
+                  deltaTone === 'positive' && 'text-primary',
+                  deltaTone === 'negative' && 'text-destructive',
                   deltaTone === 'neutral' && 'text-muted-foreground'
                 )}
               >

@@ -67,6 +67,12 @@ export default function LiveRequests() {
 
   React.useEffect(() => {
     if (!streaming) return
+    if (IS_LIVE_API_CONFIGURED) {
+      const timer = window.setInterval(() => {
+        fetchRequests().then(setRequests)
+      }, 3000)
+      return () => window.clearInterval(timer)
+    }
     const timer = window.setInterval(() => {
       const next = generateSimulatedLiveRequest()
       setRequests((prev) => [next, ...prev.slice(0, 79)])
@@ -140,10 +146,12 @@ export default function LiveRequests() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleEmitOne} className="gap-1.5">
-              <Plus className="size-3.5" />
-              Emit Sample Event
-            </Button>
+            {!IS_LIVE_API_CONFIGURED && (
+              <Button variant="outline" size="sm" onClick={handleEmitOne} className="gap-1.5">
+                <Plus className="size-3.5" />
+                Emit Sample Event
+              </Button>
+            )}
             <Button
               variant={streaming ? 'secondary' : 'default'}
               size="sm"

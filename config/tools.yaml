@@ -15,6 +15,6 @@ tools:
     timeout_s: 2.0
     top_k: 4
   web_search:
-    enabled: false
+    enabled: true
     timeout_s: 5.0
     require_public_privacy: true

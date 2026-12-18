@@ -25,6 +25,8 @@ dependencies = [
     "PyJWT>=2.8.0",
     "scikit-learn>=1.5.0",
     "joblib>=1.4.0",
+    "pypdf>=5.0.0",
+    "python-multipart>=0.0.9",
 ]
 
 [project.optional-dependencies]

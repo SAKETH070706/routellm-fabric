@@ -71,7 +71,7 @@ export default function Security() {
           label="Blocked Requests"
           value={summary.total_blocked.toLocaleString()}
           numericValue={summary.total_blocked}
-          delta={`${((summary.total_blocked / summary.total_screened) * 100).toFixed(2)}%`}
+          delta={`${((summary.total_blocked / Math.max(1, summary.total_screened)) * 100).toFixed(2)}%`}
           deltaTone="neutral"
           subtext="Zero model spend incurred"
           gaugePercent={Math.min(100, (summary.total_blocked / Math.max(1, summary.total_screened)) * 1000)}
