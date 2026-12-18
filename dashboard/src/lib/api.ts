@@ -596,8 +596,9 @@ export async function runPlaygroundRequest(params: {
   deadlineMs?: number
   tools?: string[]
   documentIds?: string[]
+  images?: string[]
 }): Promise<PlaygroundExplainResponse> {
-  const { prompt, profile, privacyHint, maxTokens, deadlineMs, tools, documentIds } = params
+  const { prompt, profile, privacyHint, maxTokens, deadlineMs, tools, documentIds, images } = params
 
   const remoteCompletion = await tryFetchJson<{
     id: string
@@ -615,6 +616,7 @@ export async function runPlaygroundRequest(params: {
       allow_tools: true,
       ...(tools && tools.length > 0 ? { tools } : {}),
       ...(documentIds && documentIds.length > 0 ? { document_ids: documentIds } : {}),
+      ...(images && images.length > 0 ? { images } : {}),
     }),
   })
 
@@ -630,6 +632,7 @@ export async function runPlaygroundRequest(params: {
       max_tokens: maxTokens,
       ...(tools && tools.length > 0 ? { tools } : {}),
       ...(documentIds && documentIds.length > 0 ? { document_ids: documentIds } : {}),
+      ...(images && images.length > 0 ? { images } : {}),
     }),
   })
 

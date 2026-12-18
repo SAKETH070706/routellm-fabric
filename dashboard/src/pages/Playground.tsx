@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { CoolMode } from '@/components/ui/cool-mode'
 import {
   Select,
   SelectContent,
@@ -39,14 +40,38 @@ import type {
   PrivacyClass,
 } from '@/types/routellm'
 
+interface AttachedImage {
+  id: string
+  name: string
+  dataUrl: string
+}
+
 interface ChatTurn {
   id: string
   role: 'user' | 'assistant'
   content: string
   privacyHint: PrivacyClass
   attachments?: string[]
+  images?: string[]
   trace?: PlaygroundExplainResponse
   error?: string
+}
+
+const IMAGE_EXT_RE = /\.(png|jpe?g|webp|gif)$/i
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result)
+      } else {
+        reject(new Error(`Unable to read image '${file.name}'.`))
+      }
+    }
+    reader.onerror = () => reject(new Error(`Unable to read image '${file.name}'.`))
+    reader.readAsDataURL(file)
+  })
 }
 
 const MARKDOWN_IMAGE_RE = /!\[([^\]]*)\]\(([^)\s]+)\)/g
@@ -116,6 +141,7 @@ export default function Playground() {
   const [uploading, setUploading] = React.useState(false)
   const [uploadError, setUploadError] = React.useState<string | null>(null)
   const [attachedDocs, setAttachedDocs] = React.useState<KnowledgeDocument[]>([])
+  const [attachedImages, setAttachedImages] = React.useState<AttachedImage[]>([])
   const [turns, setTurns] = React.useState<ChatTurn[]>([])
   const [vendorMap, setVendorMap] = React.useState<Record<string, string>>({})
   const [copiedId, setCopiedId] = React.useState<string | null>(null)
@@ -157,9 +183,12 @@ export default function Playground() {
   const sendPrompt = async (
     text: string,
     overridePrivacy?: PrivacyClass,
-    skipAppendUser = false
+    skipAppendUser = false,
+    overrideImages?: string[]
   ) => {
-    const trimmed = text.trim()
+    const imageUrls =
+      overrideImages ?? attachedImages.map((img) => img.dataUrl)
+    const trimmed = text.trim() || (imageUrls.length > 0 ? 'Analyze this image.' : '')
     if (!trimmed || loading) return
 
     const activePrivacy = overridePrivacy ?? privacyHint
@@ -173,9 +202,13 @@ export default function Playground() {
           content: trimmed,
           privacyHint: activePrivacy,
           attachments: docIds.length > 0 ? docIds : undefined,
+          images: imageUrls.length > 0 ? imageUrls : undefined,
         },
       ])
       setPrompt('')
+      if (!overrideImages && attachedImages.length > 0) {
+        setAttachedImages([])
+      }
     }
 
     setLoading(true)
@@ -189,6 +222,7 @@ export default function Playground() {
         deadlineMs: parsedDeadline && !Number.isNaN(parsedDeadline) ? parsedDeadline : undefined,
         tools: docIds.length > 0 ? ['kb_retrieval'] : undefined,
         documentIds: docIds.length > 0 ? docIds : undefined,
+        images: imageUrls.length > 0 ? imageUrls : undefined,
       })
 
       setLatestTrace(res)
@@ -238,7 +272,7 @@ export default function Playground() {
     const actualIdx = turns.length - 1 - lastUserIdx
     const lastUser = turns[actualIdx]
     setTurns(turns.slice(0, actualIdx + 1))
-    void sendPrompt(lastUser.content, lastUser.privacyHint, true)
+    void sendPrompt(lastUser.content, lastUser.privacyHint, true, lastUser.images)
   }
 
   const handleUndo = () => {
@@ -274,8 +308,34 @@ export default function Playground() {
     setUploading(true)
     setUploadError(null)
     try {
-      const docs = await uploadKnowledgeFiles(Array.from(fileList))
-      setAttachedDocs(docs.filter((d) => d.uploaded))
+      const allFiles = Array.from(fileList)
+      const imageFiles = allFiles.filter(
+        (f) => f.type.startsWith('image/') || IMAGE_EXT_RE.test(f.name)
+      )
+      const docFiles = allFiles.filter(
+        (f) => !f.type.startsWith('image/') && !IMAGE_EXT_RE.test(f.name)
+      )
+
+      if (imageFiles.length > 0) {
+        const loadedImages: AttachedImage[] = []
+        for (const imgFile of imageFiles) {
+          if (imgFile.size > 8 * 1024 * 1024) {
+            throw new Error(`Image '${imgFile.name}' exceeds the 8 MB limit.`)
+          }
+          const dataUrl = await readFileAsDataUrl(imgFile)
+          loadedImages.push({
+            id: `img_${Date.now()}_${Math.random().toString(16).slice(2, 8)}`,
+            name: imgFile.name,
+            dataUrl,
+          })
+        }
+        setAttachedImages((prev) => [...prev, ...loadedImages])
+      }
+
+      if (docFiles.length > 0) {
+        const docs = await uploadKnowledgeFiles(docFiles)
+        setAttachedDocs(docs.filter((d) => d.uploaded))
+      }
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'Failed to upload file(s).')
     } finally {
@@ -341,6 +401,18 @@ export default function Playground() {
                 turn.role === 'user' ? (
                   <div key={turn.id} className="animate-page-enter flex justify-end">
                     <div className="max-w-[78%] space-y-1.5 rounded-3xl rounded-br-md bg-gradient-to-br from-[#2563eb] via-[#3b82f6] to-[#4f46e5] px-5 py-3 text-sm leading-relaxed text-white shadow-md shadow-blue-500/20">
+                      {turn.images && turn.images.length > 0 && (
+                        <div className="flex flex-wrap gap-2 pb-1">
+                          {turn.images.map((src, idx) => (
+                            <img
+                              key={`${turn.id}-img-${idx}`}
+                              src={src}
+                              alt={`Uploaded attachment ${idx + 1}`}
+                              className="max-h-48 max-w-full rounded-2xl border border-white/25 object-contain"
+                            />
+                          ))}
+                        </div>
+                      )}
                       {turn.attachments && turn.attachments.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
                           {turn.attachments.map((name) => (
@@ -439,7 +511,7 @@ export default function Playground() {
           ref={fileInputRef}
           type="file"
           multiple
-          accept=".pdf,.txt,.md,.csv,.json,.py,.yaml,.yml,.log"
+          accept=".pdf,.txt,.md,.csv,.json,.py,.yaml,.yml,.log,.png,.jpg,.jpeg,.webp,.gif,image/*"
           className="hidden"
           onChange={(e) => void handleFilesSelected(e.target.files)}
         />
@@ -459,8 +531,31 @@ export default function Playground() {
         )}
 
         <div className="rounded-[26px] border border-primary/20 bg-white/80 px-4 py-3 shadow-lg shadow-blue-500/10 backdrop-blur-xl transition-colors focus-within:border-primary/65 dark:bg-card/80">
-          {attachedDocs.length > 0 && (
+          {(attachedDocs.length > 0 || attachedImages.length > 0) && (
             <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+              {attachedImages.map((img) => (
+                <span
+                  key={img.id}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/8 py-1 pl-1.5 pr-1.5 text-xs font-medium text-foreground"
+                >
+                  <img
+                    src={img.dataUrl}
+                    alt={img.name}
+                    className="size-5 rounded-full object-cover"
+                  />
+                  <span className="max-w-40 truncate">{img.name}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setAttachedImages((prev) => prev.filter((item) => item.id !== img.id))
+                    }
+                    aria-label={`Remove ${img.name}`}
+                    className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-primary/15 hover:text-foreground"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </span>
+              ))}
               {attachedDocs.map((doc) => (
                 <span
                   key={doc.source_id}
@@ -493,9 +588,11 @@ export default function Playground() {
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={
-              attachedDocs.length > 0
-                ? `Ask about ${attachedDocs.map((d) => d.source_id).join(', ')}...`
-                : 'Ask RouteLLM...'
+              attachedImages.length > 0
+                ? 'Ask about the attached image(s)...'
+                : attachedDocs.length > 0
+                  ? `Ask about ${attachedDocs.map((d) => d.source_id).join(', ')}...`
+                  : 'Ask RouteLLM...'
             }
             className="max-h-40 min-h-8 w-full resize-none bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
@@ -509,8 +606,8 @@ export default function Playground() {
                 size="icon-sm"
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
-                aria-label="Upload PDF or document for RAG"
-                title="Upload PDF or document for RAG"
+                aria-label="Upload PDF, document, or image"
+                title="Upload PDF, document (RAG), or image (Vision)"
                 className="size-7 rounded-full border-border bg-background hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
               >
                 {uploading ? (
@@ -593,15 +690,17 @@ export default function Playground() {
               )}
             </div>
 
-            <ShimmerButton
-              type="submit"
-              size="icon-sm"
-              disabled={loading || !prompt.trim()}
-              aria-label="Submit prompt"
-              className="size-9 shrink-0 rounded-full p-0"
-            >
-              <ArrowUp className="size-4" />
-            </ShimmerButton>
+            <CoolMode>
+              <ShimmerButton
+                type="submit"
+                size="icon-sm"
+                disabled={loading || (!prompt.trim() && attachedImages.length === 0)}
+                aria-label="Submit prompt"
+                className="size-9 shrink-0 rounded-full p-0"
+              >
+                <ArrowUp className="size-4" />
+              </ShimmerButton>
+            </CoolMode>
           </div>
         </div>
       </form>

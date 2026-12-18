@@ -25,6 +25,7 @@ models:
     price_out_per_mtok: 0.40
     ctx_window: 32768
     max_output: 2048
+    supports_vision: true
     timeout_s: 15.0
     api_key_env: GEMINI_API_KEY
     priors: {low: [8, 2], mid: [5, 5], high: [2, 8]}
@@ -39,6 +40,7 @@ models:
     price_out_per_mtok: 1.20
     ctx_window: 32768
     max_output: 4096
+    supports_vision: true
     timeout_s: 30.0
     api_key_env: GEMINI_API_KEY
     priors: {low: [9, 1], mid: [8, 2], high: [5, 5]}
@@ -84,6 +86,7 @@ models:
     max_output: 4096
     timeout_s: 60.0
     supports_tools: true
+    supports_vision: true
     api_key_env: GEMINI_API_KEY
     priors: {low: [9, 1], mid: [9, 1], high: [8, 2]}
 

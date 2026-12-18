@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import importlib
 import io
+import ipaddress
 import os
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Protocol, runtime_checkable
+from urllib.parse import urlparse
 
 from fastapi import APIRouter, FastAPI, File, Header, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -80,11 +82,21 @@ class ChatCompletionRequest(BaseModel):
     allow_tools: bool = True
     tools: list[str] | None = None
     document_ids: list[str] | None = None
+    images: list[str] | None = None
 
 
 class FeedbackRequest(BaseModel):
     request_id: str
     thumbs_up: bool
+
+
+@runtime_checkable
+class _KnowledgeStore(Protocol):
+    """Optional knowledge-base management interface implemented by KnowledgeSearchTool."""
+
+    def list_documents(self) -> list[dict[str, Any]]: ...
+    def add_document(self, source_id: str, text: str) -> dict[str, Any]: ...
+    def remove_document(self, source_id: str) -> bool: ...
 
 
 _MAX_UPLOAD_BYTES = 20 * 1024 * 1024
@@ -163,12 +175,57 @@ def _parse_profile(model_name: str) -> PolicyProfile:
     return PolicyProfile.BALANCED
 
 
-def _sanitize_client_messages(messages: list[Message]) -> list[Message]:
-    """Downgrade client-supplied system/tool roles to user so InjectionDetector scans them."""
-    return [
-        Message(role="user", content=m.content) if m.role in ("system", "tool") else m
+def _is_safe_public_image_url(url: str) -> bool:
+    """Verify http(s) URL does not target loopback, private, link-local, or local hostnames."""
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return False
+    host = parsed.hostname.lower().strip("[]")
+    if host in ("localhost", "127.0.0.1", "0.0.0.0", "::1") or host.endswith(".local"):
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+        return ip.is_global and not (
+            ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast
+        )
+    except ValueError:
+        return True
+
+
+def _filter_safe_images(images: Sequence[str] | None) -> list[str]:
+    """Allow base64 data:image URIs or public http(s) URLs (blocking SSRF targets)."""
+    safe: list[str] = []
+    for raw in images or ():
+        if not isinstance(raw, str):
+            continue
+        url = raw.strip()
+        if not url:
+            continue
+        if url.startswith("data:image/") or _is_safe_public_image_url(url):
+            safe.append(url)
+    return safe
+
+
+def _sanitize_client_messages(
+    messages: list[Message], images: list[str] | None = None
+) -> list[Message]:
+    """Downgrade client-supplied system/tool roles to user and attach safe vision images."""
+    sanitized = [
+        Message(
+            role="user" if m.role in ("system", "tool") else m.role,
+            content=m.content,
+            images=_filter_safe_images(m.images),
+        )
         for m in messages
     ]
+    valid_images = _filter_safe_images(images)
+    if valid_images:
+        for idx in range(len(sanitized) - 1, -1, -1):
+            if sanitized[idx].role == "user":
+                merged = [*sanitized[idx].images, *valid_images]
+                sanitized[idx] = sanitized[idx].model_copy(update={"images": merged})
+                break
+    return sanitized
 
 
 def create_app(
@@ -337,7 +394,7 @@ def create_app(
         route_req = RouteRequest(
             request_id=req_id,
             tenant_id=tenant_id,
-            messages=_sanitize_client_messages(body.messages),
+            messages=_sanitize_client_messages(body.messages, body.images),
             profile=_parse_profile(body.model),
             max_output_tokens=body.max_tokens,
             deadline_ms=x_routellm_deadline_ms,
@@ -369,7 +426,7 @@ def create_app(
         route_req = RouteRequest(
             request_id=req_id,
             tenant_id=tenant_id,
-            messages=_sanitize_client_messages(body.messages),
+            messages=_sanitize_client_messages(body.messages, body.images),
             profile=_parse_profile(body.model),
             max_output_tokens=body.max_tokens,
             deadline_ms=None,
@@ -386,8 +443,8 @@ def create_app(
 
     @app.get("/v1/knowledge/documents", dependencies=v1_deps)
     async def list_knowledge_documents() -> dict[str, Any]:
-        kb_tool: Any = tools.get("kb_retrieval") if tools else None
-        if kb_tool is None or not hasattr(kb_tool, "list_documents"):
+        kb_tool = tools.get("kb_retrieval") if tools else None
+        if not isinstance(kb_tool, _KnowledgeStore):
             return {"documents": []}
         return {"documents": kb_tool.list_documents()}
 
@@ -395,8 +452,8 @@ def create_app(
     async def upload_knowledge_documents(
         files: Annotated[list[UploadFile], File()],
     ) -> dict[str, Any]:
-        kb_tool: Any = tools.get("kb_retrieval") if tools else None
-        if kb_tool is None or not hasattr(kb_tool, "add_document"):
+        kb_tool = tools.get("kb_retrieval") if tools else None
+        if not isinstance(kb_tool, _KnowledgeStore):
             raise HTTPException(
                 status_code=503,
                 detail="Knowledge base retrieval tool is not enabled.",
@@ -404,6 +461,11 @@ def create_app(
         uploaded: list[dict[str, Any]] = []
         for upload in files:
             filename = Path(upload.filename or "document.pdf").name
+            if upload.size is not None and upload.size > _MAX_UPLOAD_BYTES:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"File '{filename}' exceeds the 20 MB upload limit.",
+                )
             raw = await upload.read()
             text = _extract_upload_text(filename, raw)
             doc_info = kb_tool.add_document(filename, text)
@@ -412,8 +474,8 @@ def create_app(
 
     @app.delete("/v1/knowledge/documents/{source_id:path}", dependencies=v1_deps)
     async def delete_knowledge_document(source_id: str) -> dict[str, Any]:
-        kb_tool: Any = tools.get("kb_retrieval") if tools else None
-        if kb_tool is None or not hasattr(kb_tool, "remove_document"):
+        kb_tool = tools.get("kb_retrieval") if tools else None
+        if not isinstance(kb_tool, _KnowledgeStore):
             raise HTTPException(
                 status_code=503,
                 detail="Knowledge base retrieval tool is not enabled.",

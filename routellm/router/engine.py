@@ -258,6 +258,8 @@ class PolicyRouter:
             )
         if analysis.needs_tools and req.allow_tools and not spec.supports_tools:
             return Rejection(model_id=spec.id, code="H3_CAPABILITY", detail="tools not supported")
+        if any(m.images for m in req.messages) and not spec.supports_vision:
+            return Rejection(model_id=spec.id, code="H3_CAPABILITY", detail="vision not supported")
 
         # H4: budget (NEVER relaxed)
         worst_cost = estimate_cost_usd(spec, t_in, max_out)

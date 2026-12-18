@@ -110,9 +110,21 @@ class OpenAICompatibleExecutor:
             if api_key:
                 headers["Authorization"] = f"Bearer {api_key}"
 
+        formatted_messages: list[dict[str, Any]] = []
+        for m in messages:
+            if m.images:
+                parts: list[dict[str, Any]] = [
+                    {"type": "text", "text": m.content or "Analyze this image."}
+                ]
+                for img_url in m.images:
+                    parts.append({"type": "image_url", "image_url": {"url": img_url}})
+                formatted_messages.append({"role": m.role, "content": parts})
+            else:
+                formatted_messages.append({"role": m.role, "content": m.content})
+
         payload = {
             "model": spec.vendor_model,
-            "messages": [{"role": m.role, "content": m.content} for m in messages],
+            "messages": formatted_messages,
             "max_tokens": bounded_max_out,
         }
 

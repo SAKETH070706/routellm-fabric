@@ -57,6 +57,7 @@ class ErrorCode(StrEnum):
 class Message(BaseModel):
     role: Literal["system", "user", "assistant", "tool"]
     content: str
+    images: list[str] = Field(default_factory=list)
 
 
 class RouteRequest(BaseModel):
@@ -126,6 +127,7 @@ class ModelSpec(BaseModel):
     ctx_window: int
     max_output: int
     supports_tools: bool = False
+    supports_vision: bool = False
     timeout_s: float = 30.0
     enabled: bool = True
     base_url: str | None = None
