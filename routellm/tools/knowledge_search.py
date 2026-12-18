@@ -6,12 +6,12 @@ Invariant I8: Tool outputs always return untrusted=True and include explicit sou
 from __future__ import annotations
 
 import importlib
+import json
 import math
 import re
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
-import json
 from pathlib import Path
 from typing import Any
 

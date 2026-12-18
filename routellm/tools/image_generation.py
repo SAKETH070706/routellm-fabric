@@ -144,7 +144,10 @@ class ImageGenerationTool:
                     return ToolResult(
                         tool=self.name,
                         ok=False,
-                        output=f"AI Horde submit error HTTP {submit_resp.status_code}: {submit_resp.text[:200]}",
+                        output=(
+                            f"AI Horde submit error HTTP {submit_resp.status_code}: "
+                            f"{submit_resp.text[:200]}"
+                        ),
                         untrusted=True,
                         cost_usd=0.0,
                     )

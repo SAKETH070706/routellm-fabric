@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import importlib
+import io
 import os
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
-import io
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, FastAPI, File, Header, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -101,9 +102,8 @@ def _extract_upload_text(filename: str, raw: bytes) -> str:
     ext = Path(filename).suffix.lower()
     if ext == ".pdf":
         try:
-            from pypdf import PdfReader
-
-            reader = PdfReader(io.BytesIO(raw))
+            pypdf = importlib.import_module("pypdf")
+            reader = pypdf.PdfReader(io.BytesIO(raw))
         except Exception as exc:
             raise HTTPException(
                 status_code=400,
@@ -134,7 +134,10 @@ def _extract_upload_text(filename: str, raw: bytes) -> str:
 
     raise HTTPException(
         status_code=400,
-        detail=f"Unsupported file type '{ext or 'unknown'}'. Upload a .pdf, .txt, .md, .csv, or .json file.",
+        detail=(
+            f"Unsupported file type '{ext or 'unknown'}'. "
+            "Upload a .pdf, .txt, .md, .csv, or .json file."
+        ),
     )
 
 
@@ -383,16 +386,16 @@ def create_app(
 
     @app.get("/v1/knowledge/documents", dependencies=v1_deps)
     async def list_knowledge_documents() -> dict[str, Any]:
-        kb_tool = tools.get("kb_retrieval") if tools else None
+        kb_tool: Any = tools.get("kb_retrieval") if tools else None
         if kb_tool is None or not hasattr(kb_tool, "list_documents"):
             return {"documents": []}
         return {"documents": kb_tool.list_documents()}
 
     @app.post("/v1/knowledge/upload", dependencies=v1_deps)
     async def upload_knowledge_documents(
-        files: list[UploadFile] = File(...),
+        files: Annotated[list[UploadFile], File()],
     ) -> dict[str, Any]:
-        kb_tool = tools.get("kb_retrieval") if tools else None
+        kb_tool: Any = tools.get("kb_retrieval") if tools else None
         if kb_tool is None or not hasattr(kb_tool, "add_document"):
             raise HTTPException(
                 status_code=503,
@@ -409,7 +412,7 @@ def create_app(
 
     @app.delete("/v1/knowledge/documents/{source_id:path}", dependencies=v1_deps)
     async def delete_knowledge_document(source_id: str) -> dict[str, Any]:
-        kb_tool = tools.get("kb_retrieval") if tools else None
+        kb_tool: Any = tools.get("kb_retrieval") if tools else None
         if kb_tool is None or not hasattr(kb_tool, "remove_document"):
             raise HTTPException(
                 status_code=503,
