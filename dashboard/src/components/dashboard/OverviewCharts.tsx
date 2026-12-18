@@ -46,12 +46,12 @@ export function CostComparisonChart({ data }: { data: TimeseriesPoint[] }) {
             <AreaChart data={data} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
               <defs>
                 <linearGradient id="requestsFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.32} />
-                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.34} />
+                  <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0.02} />
                 </linearGradient>
                 <linearGradient id="latencyFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.22} />
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.26} />
+                  <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
@@ -70,7 +70,7 @@ export function CostComparisonChart({ data }: { data: TimeseriesPoint[] }) {
                 type="monotone"
                 dataKey="requests"
                 name="Requests"
-                stroke="#2563eb"
+                stroke="var(--chart-1)"
                 strokeWidth={2.2}
                 fill="url(#requestsFill)"
                 isAnimationActive={false}
@@ -80,7 +80,7 @@ export function CostComparisonChart({ data }: { data: TimeseriesPoint[] }) {
                 type="monotone"
                 dataKey="avg_latency_ms"
                 name="Avg Latency (ms)"
-                stroke="#10b981"
+                stroke="var(--chart-2)"
                 strokeWidth={2}
                 fill="url(#latencyFill)"
                 isAnimationActive={false}
@@ -90,12 +90,12 @@ export function CostComparisonChart({ data }: { data: TimeseriesPoint[] }) {
             <AreaChart data={data} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
               <defs>
                 <linearGradient id="alwaysLargeFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#94a3b8" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.22} />
+                  <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0.02} />
                 </linearGradient>
                 <linearGradient id="actualCostFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0.04} />
+                  <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.36} />
+                  <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0.04} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" />
@@ -110,7 +110,7 @@ export function CostComparisonChart({ data }: { data: TimeseriesPoint[] }) {
                 type="monotone"
                 dataKey="always_large_cost"
                 name="Always Large ($)"
-                stroke="#64748b"
+                stroke="var(--chart-2)"
                 strokeDasharray="4 4"
                 strokeWidth={2}
                 fill="url(#alwaysLargeFill)"
@@ -120,7 +120,7 @@ export function CostComparisonChart({ data }: { data: TimeseriesPoint[] }) {
                 type="monotone"
                 dataKey="actual_cost"
                 name="RouteLLM Actual ($)"
-                stroke="#2563eb"
+                stroke="var(--chart-1)"
                 strokeWidth={2.2}
                 fill="url(#actualCostFill)"
                 isAnimationActive={false}
@@ -148,10 +148,10 @@ export function TierMixChart({ data }: { data: TimeseriesPoint[] }) {
             <YAxis tick={{ fontSize: 11 }} />
             <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
             <Legend wrapperStyle={{ fontSize: '12px' }} />
-            <Bar dataKey="tier_s" name="Tier S" stackId="a" fill="#0ea5e9" isAnimationActive={false} />
-            <Bar dataKey="tier_local" name="Local" stackId="a" fill="#10b981" isAnimationActive={false} />
-            <Bar dataKey="tier_m" name="Tier M" stackId="a" fill="#8b5cf6" isAnimationActive={false} />
-            <Bar dataKey="tier_l" name="Tier L" stackId="a" fill="#f59e0b" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="tier_s" name="Tier S" stackId="a" fill="var(--chart-1)" isAnimationActive={false} />
+            <Bar dataKey="tier_local" name="Local" stackId="a" fill="var(--chart-2)" isAnimationActive={false} />
+            <Bar dataKey="tier_m" name="Tier M" stackId="a" fill="var(--chart-3)" isAnimationActive={false} />
+            <Bar dataKey="tier_l" name="Tier L" stackId="a" fill="var(--chart-4)" radius={[3, 3, 0, 0]} isAnimationActive={false} />
           </BarChart>
         </ChartContainer>
       </CardContent>

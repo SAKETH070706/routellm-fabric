@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import importlib
+import io
 import os
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, FastAPI, Header, HTTPException, Request, Response
+from fastapi import APIRouter, FastAPI, File, Header, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
@@ -76,11 +78,79 @@ class ChatCompletionRequest(BaseModel):
     max_tokens: int = Field(512, ge=1, le=4096)
     stream: bool = False
     allow_tools: bool = True
+    tools: list[str] | None = None
+    document_ids: list[str] | None = None
 
 
 class FeedbackRequest(BaseModel):
     request_id: str
     thumbs_up: bool
+
+
+_MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+_TEXT_UPLOAD_EXTS = {".txt", ".md", ".csv", ".json", ".py", ".yaml", ".yml", ".log"}
+
+
+def _extract_upload_text(filename: str, raw: bytes) -> str:
+    """Extract searchable UTF-8 text from an uploaded PDF or text document."""
+    if len(raw) > _MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"File '{filename}' exceeds the 20 MB upload limit.",
+        )
+
+    ext = Path(filename).suffix.lower()
+    if ext == ".pdf":
+        try:
+            pypdf = importlib.import_module("pypdf")
+            reader = pypdf.PdfReader(io.BytesIO(raw))
+        except Exception as exc:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unable to read PDF '{filename}': {exc}",
+            ) from exc
+
+        pages: list[str] = []
+        for idx, page in enumerate(reader.pages, start=1):
+            page_text = (page.extract_text() or "").strip()
+            if page_text:
+                pages.append(f"[Page {idx}] {page_text}")
+        extracted = "\n\n".join(pages).strip()
+        if not extracted:
+            raise HTTPException(
+                status_code=400,
+                detail=f"No selectable text found in PDF '{filename}'.",
+            )
+        return extracted
+
+    if ext in _TEXT_UPLOAD_EXTS:
+        text = raw.decode("utf-8", errors="replace").strip()
+        if not text:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Uploaded file '{filename}' is empty.",
+            )
+        return text
+
+    raise HTTPException(
+        status_code=400,
+        detail=(
+            f"Unsupported file type '{ext or 'unknown'}'. "
+            "Upload a .pdf, .txt, .md, .csv, or .json file."
+        ),
+    )
+
+
+def _build_route_metadata(body: ChatCompletionRequest) -> dict[str, Any]:
+    meta: dict[str, Any] = {}
+    forced = list(body.tools) if body.tools else []
+    if body.document_ids:
+        meta["document_ids"] = body.document_ids
+        if "kb_retrieval" not in forced:
+            forced.append("kb_retrieval")
+    if forced:
+        meta["force_tools"] = forced
+    return meta
 
 
 def _parse_profile(model_name: str) -> PolicyProfile:
@@ -272,6 +342,7 @@ def create_app(
             max_output_tokens=body.max_tokens,
             deadline_ms=x_routellm_deadline_ms,
             allow_tools=body.allow_tools,
+            metadata=_build_route_metadata(body),
         )
         tenant = await t_loader.load(tenant_id)
         resp = await orchestrator.handle(route_req, tenant)
@@ -303,6 +374,7 @@ def create_app(
             max_output_tokens=body.max_tokens,
             deadline_ms=None,
             allow_tools=body.allow_tools,
+            metadata=_build_route_metadata(body),
         )
         tenant = await t_loader.load(tenant_id)
         analysis, decision = await orchestrator.explain(route_req, tenant)
@@ -311,6 +383,48 @@ def create_app(
             "analysis": analysis.model_dump(),
             "decision": decision.model_dump(),
         }
+
+    @app.get("/v1/knowledge/documents", dependencies=v1_deps)
+    async def list_knowledge_documents() -> dict[str, Any]:
+        kb_tool: Any = tools.get("kb_retrieval") if tools else None
+        if kb_tool is None or not hasattr(kb_tool, "list_documents"):
+            return {"documents": []}
+        return {"documents": kb_tool.list_documents()}
+
+    @app.post("/v1/knowledge/upload", dependencies=v1_deps)
+    async def upload_knowledge_documents(
+        files: Annotated[list[UploadFile], File()],
+    ) -> dict[str, Any]:
+        kb_tool: Any = tools.get("kb_retrieval") if tools else None
+        if kb_tool is None or not hasattr(kb_tool, "add_document"):
+            raise HTTPException(
+                status_code=503,
+                detail="Knowledge base retrieval tool is not enabled.",
+            )
+        uploaded: list[dict[str, Any]] = []
+        for upload in files:
+            filename = Path(upload.filename or "document.pdf").name
+            raw = await upload.read()
+            text = _extract_upload_text(filename, raw)
+            doc_info = kb_tool.add_document(filename, text)
+            uploaded.append(doc_info)
+        return {"uploaded": uploaded, "documents": kb_tool.list_documents()}
+
+    @app.delete("/v1/knowledge/documents/{source_id:path}", dependencies=v1_deps)
+    async def delete_knowledge_document(source_id: str) -> dict[str, Any]:
+        kb_tool: Any = tools.get("kb_retrieval") if tools else None
+        if kb_tool is None or not hasattr(kb_tool, "remove_document"):
+            raise HTTPException(
+                status_code=503,
+                detail="Knowledge base retrieval tool is not enabled.",
+            )
+        removed = kb_tool.remove_document(source_id)
+        if not removed:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Uploaded document '{source_id}' not found.",
+            )
+        return {"removed": source_id, "documents": kb_tool.list_documents()}
 
     @app.post("/v1/feedback", dependencies=v1_deps)
     async def feedback(body: FeedbackRequest) -> dict[str, Any]:

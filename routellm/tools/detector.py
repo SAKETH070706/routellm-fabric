@@ -29,6 +29,15 @@ _WEB_KEYWORDS_RE = re.compile(
     r"\b(search the web|web search|latest news|online lookup|google for)\b",
     re.IGNORECASE,
 )
+_IMAGE_GEN_RE = re.compile(
+    r"(?:\b(?:create|generate|make|draw|paint|sketch|render|produce|design|show me)\s+"
+    r"(?:me\s+)?(?:a|an|the)?\s*"
+    r"(?:[\w-]+\s+){0,3}"
+    r"(?:image|picture|photo|photograph|illustration|artwork|painting|drawing|"
+    r"portrait|wallpaper|logo|icon|avatar|banner|poster|graphic)\b)"
+    r"|(?:\b(?:draw|paint|sketch)\s+(?:me\s+)?(?:a|an)\s+(?!diagram|chart|graph|table|flowchart)\w+)",
+    re.IGNORECASE,
+)
 
 
 class ToolDetector:
@@ -79,6 +88,17 @@ class ToolDetector:
                 ):
                     needs.append("web_search")
                     reasons["web_search"] = "Web search requested on PUBLIC prompt"
+
+        if self._settings.image_generation_enabled:
+            if _IMAGE_GEN_RE.search(text):
+                if (
+                    not self._settings.image_generation_require_public_privacy
+                    or privacy == PrivacyClass.PUBLIC
+                ):
+                    needs.append("image_generation")
+                    reasons["image_generation"] = (
+                        "Image generation requested (@cf/black-forest-labs/flux-1-schnell)"
+                    )
 
         return ToolDetectionDetail(
             needs_tools=needs,

@@ -23,7 +23,7 @@ export default function Login() {
     setLoading(true)
     try {
       await login(email, password)
-      navigate('/')
+      navigate(email.toLowerCase().includes('admin') ? '/overview' : '/about')
     } catch {
       setError('Authentication failed. Check credentials and retry.')
     } finally {
@@ -36,7 +36,7 @@ export default function Login() {
     setLoading(true)
     try {
       await login(presetEmail, 'demo-password')
-      navigate('/')
+      navigate(presetEmail.toLowerCase().includes('admin') ? '/overview' : '/about')
     } finally {
       setLoading(false)
     }
@@ -127,18 +127,18 @@ export default function Login() {
                     variant="outline"
                     size="sm"
                     disabled={loading}
-                    onClick={() => signInPreset('admin@routellm.local')}
+                    onClick={() => signInPreset('user@routellm.local')}
                   >
-                    Admin Role
+                    User (Chat &amp; Overview)
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     disabled={loading}
-                    onClick={() => signInPreset('viewer@routellm.local')}
+                    onClick={() => signInPreset('admin@routellm.local')}
                   >
-                    Viewer Role
+                    Admin Setup
                   </Button>
                 </div>
               </div>

@@ -231,25 +231,34 @@ class SecretRedactingFilter(logging.Filter):
             else:
                 sanitized_args = sanitize_value(record.args, preserve_tuples=True)
 
-            try:
+            if (
+                record.name == "uvicorn.access"
+                and isinstance(sanitized_args, tuple)
+                and len(sanitized_args) == 5
+            ):
                 if isinstance(record.msg, str):
-                    base_msg = record.msg
-                elif isinstance(record.msg, (Mapping, list, tuple)):
-                    base_msg = str(sanitize_value(record.msg, preserve_tuples=True))
-                else:
-                    base_msg = str(record.msg)
-                formatted = base_msg % sanitized_args
-            except (TypeError, ValueError, KeyError):
-                if isinstance(record.msg, str):
-                    safe_msg = redact_secret_strings(record.msg)
-                elif isinstance(record.msg, (Mapping, list, tuple)):
-                    safe_msg = str(sanitize_value(record.msg, preserve_tuples=True))
-                else:
-                    safe_msg = redact_secret_strings(str(record.msg))
-                formatted = f"{safe_msg} [args={REDACTED}]"
+                    record.msg = redact_secret_strings(record.msg)
+                record.args = sanitized_args
+            else:
+                try:
+                    if isinstance(record.msg, str):
+                        base_msg = record.msg
+                    elif isinstance(record.msg, (Mapping, list, tuple)):
+                        base_msg = str(sanitize_value(record.msg, preserve_tuples=True))
+                    else:
+                        base_msg = str(record.msg)
+                    formatted = base_msg % sanitized_args
+                except (TypeError, ValueError, KeyError):
+                    if isinstance(record.msg, str):
+                        safe_msg = redact_secret_strings(record.msg)
+                    elif isinstance(record.msg, (Mapping, list, tuple)):
+                        safe_msg = str(sanitize_value(record.msg, preserve_tuples=True))
+                    else:
+                        safe_msg = redact_secret_strings(str(record.msg))
+                    formatted = f"{safe_msg} [args={REDACTED}]"
 
-            record.msg = redact_secret_strings(formatted)
-            record.args = None
+                record.msg = redact_secret_strings(formatted)
+                record.args = None
         else:
             if isinstance(record.msg, str):
                 record.msg = redact_secret_strings(record.msg)
