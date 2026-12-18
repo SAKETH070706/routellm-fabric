@@ -33,7 +33,7 @@ function readInitialTrace(): PlaygroundExplainResponse | null {
 export function PlaygroundProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = React.useState<PolicyProfile>('balanced')
   const [privacyHint, setPrivacyHint] = React.useState<PrivacyClass>('PUBLIC')
-  const [maxTokens, setMaxTokens] = React.useState(512)
+  const [maxTokens, setMaxTokens] = React.useState(2048)
   const [deadlineMs, setDeadlineMs] = React.useState('')
   const [clearNonce, setClearNonce] = React.useState(0)
   const [latestTrace, setLatestTraceState] = React.useState<PlaygroundExplainResponse | null>(

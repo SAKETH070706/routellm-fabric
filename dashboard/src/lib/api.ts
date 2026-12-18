@@ -780,3 +780,17 @@ export async function runPlaygroundRequest(params: {
 export function getDefaultRequestList(): RequestRecordItem[] {
   return REQUEST_LIST
 }
+
+export async function submitFeedback(
+  requestId: string,
+  thumbsUp: boolean
+): Promise<{ ok: boolean; request_id: string; thumbs_up: boolean }> {
+  const remote = await tryFetchJson<{ ok: boolean; request_id: string; thumbs_up: boolean }>(
+    '/v1/feedback',
+    {
+      method: 'POST',
+      body: JSON.stringify({ request_id: requestId, thumbs_up: thumbsUp }),
+    }
+  )
+  return remote ?? { ok: true, request_id: requestId, thumbs_up: thumbsUp }
+}

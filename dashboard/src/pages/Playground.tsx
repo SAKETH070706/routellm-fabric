@@ -8,6 +8,8 @@ import {
   Plus,
   RotateCcw,
   Sparkles,
+  ThumbsDown,
+  ThumbsUp,
   Trash2,
   Undo2,
   X,
@@ -29,6 +31,7 @@ import {
   fetchKnowledgeDocuments,
   fetchModelsHealth,
   runPlaygroundRequest,
+  submitFeedback,
   uploadKnowledgeFiles,
 } from '@/lib/api'
 import { POLICY_PROFILES } from '@/lib/mock-data'
@@ -129,6 +132,7 @@ export default function Playground() {
   const [turns, setTurns] = React.useState<ChatTurn[]>(() => getStoredTurns(storageKey))
   const [vendorMap, setVendorMap] = React.useState<Record<string, string>>({})
   const [copiedId, setCopiedId] = React.useState<string | null>(null)
+  const [feedbackMap, setFeedbackMap] = React.useState<Record<string, 'up' | 'down'>>({})
 
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
@@ -432,6 +436,46 @@ export default function Playground() {
                             </>
                           )}
                         </Button>
+                        {turn.trace?.request_id && (
+                          <>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="xs"
+                              aria-label="Thumbs up"
+                              onClick={() => {
+                                const reqId = turn.trace!.request_id
+                                setFeedbackMap((prev) => ({ ...prev, [turn.id]: 'up' }))
+                                void submitFeedback(reqId, true)
+                              }}
+                              className={`h-7 rounded-full px-2 text-[11px] ${
+                                feedbackMap[turn.id] === 'up'
+                                  ? 'bg-emerald-500/15 text-emerald-600'
+                                  : 'text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              <ThumbsUp className="size-3" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="xs"
+                              aria-label="Thumbs down"
+                              onClick={() => {
+                                const reqId = turn.trace!.request_id
+                                setFeedbackMap((prev) => ({ ...prev, [turn.id]: 'down' }))
+                                void submitFeedback(reqId, false)
+                              }}
+                              className={`h-7 rounded-full px-2 text-[11px] ${
+                                feedbackMap[turn.id] === 'down'
+                                  ? 'bg-rose-500/15 text-rose-600'
+                                  : 'text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              <ThumbsDown className="size-3" />
+                            </Button>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>

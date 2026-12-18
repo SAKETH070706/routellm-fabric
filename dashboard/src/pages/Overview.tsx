@@ -5,18 +5,11 @@ import {
   AlertTriangle,
   ArrowRight,
   Award,
-  CheckCircle2,
   Clock,
-  Coins,
   Cpu,
-  DatabaseZap,
   DollarSign,
-  GitBranch,
   Info,
-  Server,
   ShieldAlert,
-  ShieldCheck,
-  Wallet,
 } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -48,7 +41,6 @@ import {
   fetchOverviewStats,
   fetchRequestDetail,
   fetchRequests,
-  fetchSecuritySummary,
   fetchTimeseries,
   IS_LIVE_API_CONFIGURED,
 } from '@/lib/api'
@@ -57,7 +49,6 @@ import type {
   OverviewStats,
   PlaygroundExplainResponse,
   RequestRecordItem,
-  SecuritySummary,
   TimeseriesPoint,
 } from '@/types/routellm'
 import { cn } from 'cn'
@@ -80,7 +71,6 @@ export default function Overview() {
   const [series, setSeries] = React.useState<TimeseriesPoint[]>([])
   const [recent, setRecent] = React.useState<RequestRecordItem[]>([])
   const [models, setModels] = React.useState<ModelHealthItem[]>([])
-  const [security, setSecurity] = React.useState<SecuritySummary | null>(null)
   const [fallbackTrace, setFallbackTrace] = React.useState<PlaygroundExplainResponse | null>(null)
 
   React.useEffect(() => {
@@ -90,14 +80,12 @@ export default function Overview() {
       fetchTimeseries(),
       fetchRequests(),
       fetchModelsHealth(),
-      fetchSecuritySummary(),
-    ]).then(async ([s, ts, reqs, mh, sec]) => {
+    ]).then(async ([s, ts, reqs, mh]) => {
       if (!active) return
       setStats(s)
       setSeries(ts)
       setRecent(reqs.slice(0, 6))
       setModels(mh.models)
-      setSecurity(sec)
 
       if (!latestTrace && reqs[0]) {
         const detail = await fetchRequestDetail(reqs[0].id)
@@ -195,39 +183,10 @@ export default function Overview() {
   const hasCriticalAlert = stats.active_alerts.some((a) => a.severity === 'critical')
 
   // Derived metrics computed strictly from fetched API state
-  const successfulRequests = Math.round(stats.total_requests * (stats.success_rate_pct / 100))
-  const tokensPerReq =
-    stats.total_requests > 0 ? Math.round(stats.total_tokens_24h / stats.total_requests) : 0
-
   const reqHalfDelta = computeHalfDeltaPct(series.map((p) => p.requests))
   const latHalfDelta = computeHalfDeltaPct(series.map((p) => p.avg_latency_ms))
 
-  const enabledModels = models.filter((m) => m.enabled).length
-  const totalModels = models.length
-  const closedBreakers = models.filter((m) => m.enabled && m.breaker_state === 'closed').length
-
-  const totalCallsAcrossModels = models.reduce((acc, m) => acc + m.calls_24h, 0)
-  const weightedUpstreamErrorPct =
-    totalCallsAcrossModels > 0
-      ? models.reduce((acc, m) => acc + m.error_rate_pct * m.calls_24h, 0) /
-        totalCallsAcrossModels
-      : null
-
-  const totalBudgetUsd = security
-    ? security.tenants.reduce((acc, t) => acc + t.daily_budget_usd, 0)
-    : 0
-  const totalSpentUsd = security
-    ? security.tenants.reduce((acc, t) => acc + t.spent_today_usd, 0)
-    : 0
-  const budgetUtilPct = totalBudgetUsd > 0 ? (totalSpentUsd / totalBudgetUsd) * 100 : null
-
   const qualityDeltaVsFloor = (stats.avg_quality - 0.8) * 100
-  const asrReductionPct =
-    security && security.redteam_asr_before_pct > 0
-      ? ((security.redteam_asr_before_pct - security.redteam_asr_after_pct) /
-          security.redteam_asr_before_pct) *
-        100
-      : null
 
   return (
     <div className="space-y-6">
@@ -274,17 +233,19 @@ export default function Overview() {
 
           <MetricCard
             variant="accent-border"
-            rowTheme="cyan"
-            label="Successful Requests"
-            value={successfulRequests.toLocaleString()}
-            numericValue={successfulRequests}
-            subtext="Passed Guard-In & sync gate"
-            gaugePercent={stats.success_rate_pct}
-            trendDirection="up"
-            delta={`${stats.success_rate_pct.toFixed(1)}%`}
+            rowTheme="violet"
+            label="Total Cost"
+            value={`$${stats.total_spend_usd.toFixed(2)}`}
+            numericValue={stats.total_spend_usd}
+            decimals={2}
+            prefix="$"
+            subtext={`Saved $${stats.cost_saved_usd.toFixed(2)} vs always-large`}
+            gaugePercent={Math.max(0, Math.min(100, 100 - stats.savings_pct))}
+            trendDirection="down"
+            delta={`-${stats.savings_pct.toFixed(1)}%`}
             deltaTone="positive"
-            comparisonLabel={`of ${stats.total_requests.toLocaleString()} requests`}
-            icon={CheckCircle2}
+            comparisonLabel={`vs $${stats.baseline_spend_usd.toFixed(2)} baseline`}
+            icon={DollarSign}
           />
 
           <MetricCard
@@ -315,202 +276,19 @@ export default function Overview() {
 
           <MetricCard
             variant="accent-border"
-            rowTheme="cyan"
-            label="Total Token Usage"
-            value={`${(stats.total_tokens_24h / 1_000_000).toFixed(2)}M`}
-            numericValue={stats.total_tokens_24h / 1_000_000}
-            decimals={2}
-            suffix="M"
-            subtext={`~${tokensPerReq.toLocaleString()} tokens per request`}
-            gaugePercent={Math.min(100, (stats.total_tokens_24h / 10_000_000) * 100)}
-            trendDirection="up"
-            delta={`${tokensPerReq.toLocaleString()} avg`}
-            deltaTone="neutral"
-            comparisonLabel="24h input + output"
-            icon={Coins}
-          />
-
-          <MetricCard
-            variant="accent-border"
-            rowTheme="violet"
-            label="Total Cost"
-            value={`$${stats.total_spend_usd.toFixed(2)}`}
-            numericValue={stats.total_spend_usd}
-            decimals={2}
-            prefix="$"
-            subtext={`Saved $${stats.cost_saved_usd.toFixed(2)} vs always-large`}
-            gaugePercent={Math.max(0, Math.min(100, 100 - stats.savings_pct))}
-            trendDirection="down"
-            delta={`-${stats.savings_pct.toFixed(1)}%`}
-            deltaTone="positive"
-            comparisonLabel={`vs $${stats.baseline_spend_usd.toFixed(2)} baseline`}
-            icon={DollarSign}
-          />
-
-          <MetricCard
-            variant="accent-border"
-            rowTheme="violet"
-            label="Cache Hit Rate"
-            value={`${stats.cache_hit_rate_pct.toFixed(1)}%`}
-            numericValue={stats.cache_hit_rate_pct}
-            decimals={1}
-            suffix="%"
-            subtext="Semantic cache threshold 0.97"
-            gaugePercent={stats.cache_hit_rate_pct}
-            trendDirection="up"
-            delta={`${Math.round((stats.total_requests * stats.cache_hit_rate_pct) / 100).toLocaleString()} hits`}
-            deltaTone="positive"
-            comparisonLabel="zero-cost replies"
-            icon={DatabaseZap}
-          />
-
-          <MetricCard
-            variant="accent-border"
-            rowTheme="violet"
-            label="Active Models"
-            value={totalModels > 0 ? `${enabledModels} / ${totalModels}` : 'Unavailable'}
-            subtext={
-              totalModels > 0
-                ? `${closedBreakers} healthy closed breakers`
-                : 'Model registry unavailable'
-            }
-            gaugePercent={totalModels > 0 ? (enabledModels / totalModels) * 100 : null}
-            trendDirection={closedBreakers === enabledModels ? 'up' : 'down'}
-            delta={totalModels > 0 ? `${closedBreakers} healthy` : '—'}
-            deltaTone={
-              totalModels === 0
-                ? 'neutral'
-                : closedBreakers === enabledModels
-                  ? 'positive'
-                  : 'negative'
-            }
-            comparisonLabel={totalModels > 0 ? `of ${totalModels} configured` : 'no registry'}
-            icon={Server}
-          />
-
-          <MetricCard
-            variant="accent-border"
             rowTheme="violet"
             label="Routing Accuracy"
             value={`${(stats.avg_quality * 100).toFixed(1)}%`}
             numericValue={stats.avg_quality * 100}
             decimals={1}
             suffix="%"
-            subtext="Objective + async judge score"
+            subtext={`${stats.success_rate_pct.toFixed(1)}% success · ${stats.cache_hit_rate_pct.toFixed(1)}% cached`}
             gaugePercent={stats.avg_quality * 100}
             trendDirection={qualityDeltaVsFloor >= 0 ? 'up' : 'down'}
             delta={`${qualityDeltaVsFloor >= 0 ? '+' : ''}${qualityDeltaVsFloor.toFixed(1)}%`}
             deltaTone={qualityDeltaVsFloor >= 0 ? 'positive' : 'negative'}
             comparisonLabel="vs 80.0% balanced floor"
             icon={Award}
-          />
-
-          <MetricCard
-            variant="accent-border"
-            rowTheme="amber"
-            label="Fallback Rate"
-            value={`${stats.fallback_rate_pct.toFixed(1)}%`}
-            numericValue={stats.fallback_rate_pct}
-            decimals={1}
-            suffix="%"
-            subtext="Bounded <= 3 lateral/upward hops"
-            gaugePercent={Math.min(100, stats.fallback_rate_pct * 10)}
-            trendDirection={stats.fallback_rate_pct <= 5 ? 'down' : 'up'}
-            delta={`${stats.fallback_rate_pct.toFixed(1)}%`}
-            deltaTone={stats.fallback_rate_pct <= 5 ? 'positive' : 'negative'}
-            comparisonLabel="within 5.0% target"
-            icon={GitBranch}
-          />
-
-          <MetricCard
-            variant="accent-border"
-            rowTheme="amber"
-            label="Error Rate"
-            value={
-              weightedUpstreamErrorPct !== null
-                ? `${weightedUpstreamErrorPct.toFixed(1)}%`
-                : 'Unavailable'
-            }
-            numericValue={weightedUpstreamErrorPct ?? undefined}
-            decimals={1}
-            suffix="%"
-            subtext="Call-weighted upstream error rate"
-            gaugePercent={
-              weightedUpstreamErrorPct !== null ? Math.min(100, weightedUpstreamErrorPct * 5) : null
-            }
-            trendDirection={
-              weightedUpstreamErrorPct !== null && weightedUpstreamErrorPct <= 2 ? 'down' : 'up'
-            }
-            delta={
-              weightedUpstreamErrorPct !== null
-                ? `${(100 - stats.success_rate_pct).toFixed(1)}% non-OK`
-                : '—'
-            }
-            deltaTone={
-              weightedUpstreamErrorPct === null
-                ? 'neutral'
-                : weightedUpstreamErrorPct <= 2
-                  ? 'positive'
-                  : 'negative'
-            }
-            comparisonLabel="gateway + upstream"
-            icon={AlertTriangle}
-          />
-
-          <MetricCard
-            variant="accent-border"
-            rowTheme="amber"
-            label="Budget Utilization"
-            value={budgetUtilPct !== null ? `${budgetUtilPct.toFixed(1)}%` : 'Unavailable'}
-            numericValue={budgetUtilPct ?? undefined}
-            decimals={1}
-            suffix="%"
-            subtext={
-              budgetUtilPct !== null
-                ? `$${totalSpentUsd.toFixed(2)} of $${totalBudgetUsd.toFixed(2)} daily cap`
-                : 'Tenant budget data unavailable'
-            }
-            gaugePercent={budgetUtilPct}
-            trendDirection={budgetUtilPct !== null && budgetUtilPct < 80 ? 'flat' : 'up'}
-            delta={
-              budgetUtilPct !== null
-                ? `$${Math.max(0, totalBudgetUsd - totalSpentUsd).toFixed(2)} left`
-                : '—'
-            }
-            deltaTone={
-              budgetUtilPct === null
-                ? 'neutral'
-                : budgetUtilPct < 80
-                  ? 'positive'
-                  : 'negative'
-            }
-            comparisonLabel={`${security?.tenants.length ?? 0} active tenants`}
-            icon={Wallet}
-          />
-
-          <MetricCard
-            variant="accent-border"
-            rowTheme="amber"
-            label="Security Events"
-            value={security ? security.total_blocked.toLocaleString() : 'Unavailable'}
-            numericValue={security ? security.total_blocked : undefined}
-            subtext={
-              security
-                ? `${security.pii_redactions_24h.toLocaleString()} PII redactions (24h)`
-                : 'Guard-In telemetry unavailable'
-            }
-            gaugePercent={
-              security
-                ? Math.min(100, (security.total_blocked / Math.max(1, security.total_screened)) * 1000)
-                : null
-            }
-            trendDirection="down"
-            delta={asrReductionPct !== null ? `-${asrReductionPct.toFixed(1)}% ASR` : '—'}
-            deltaTone={asrReductionPct !== null ? 'positive' : 'neutral'}
-            comparisonLabel={
-              security ? `${security.redteam_asr_after_pct.toFixed(1)}% post-guard ASR` : 'Guard-In'
-            }
-            icon={ShieldCheck}
           />
         </div>
       </section>
