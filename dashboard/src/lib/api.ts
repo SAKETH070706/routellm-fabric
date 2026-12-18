@@ -39,7 +39,7 @@ export const IS_LIVE_API_CONFIGURED = Boolean(API_BASE)
 async function tryFetchJson<T>(path: string, init?: RequestInit): Promise<T | null> {
   if (!API_BASE) return null
   try {
-    const token = localStorage.getItem('routellm_token')
+    const token = import.meta.env.VITE_DEMO_BASIC_AUTH === 'true' ? null : localStorage.getItem('routellm_token')
     const headers = new Headers(init?.headers)
     if (token && !headers.has('Authorization')) {
       headers.set('Authorization', `Bearer ${token}`)
@@ -559,7 +559,7 @@ export async function uploadKnowledgeFiles(files: File[]): Promise<KnowledgeDocu
   for (const file of files) {
     formData.append('files', file)
   }
-  const token = localStorage.getItem('routellm_token')
+  const token = import.meta.env.VITE_DEMO_BASIC_AUTH === 'true' ? null : localStorage.getItem('routellm_token')
   const headers = new Headers()
   if (token) {
     headers.set('Authorization', `Bearer ${token}`)
