@@ -91,8 +91,14 @@ class ToolDetector:
 
         if self._settings.image_generation_enabled:
             if _IMAGE_GEN_RE.search(text):
-                needs.append("image_generation")
-                reasons["image_generation"] = "Image generation requested (routed to AI Horde)"
+                if (
+                    not self._settings.image_generation_require_public_privacy
+                    or privacy == PrivacyClass.PUBLIC
+                ):
+                    needs.append("image_generation")
+                    reasons["image_generation"] = (
+                        "Image generation requested (@cf/black-forest-labs/flux-1-schnell)"
+                    )
 
         return ToolDetectionDetail(
             needs_tools=needs,

@@ -65,12 +65,12 @@ _config_dir = Path(os.environ.get("ROUTELLM_CONFIG_DIR", "config"))
 _config_store = ConfigStore(_config_dir)
 
 if "PYTEST_CURRENT_TEST" not in os.environ:
-    # Auto-enable OpenRouter and AI Horde models when their API keys are present,
+    # Auto-enable OpenRouter free-tier models when OPENROUTER_API_KEY is present,
     # and skip unkeyed external providers when another keyed external provider exists.
     _specs = _config_store.current.models.models
     for _spec in _specs:
         if (
-            _spec.provider in ("openrouter", "aihorde")
+            _spec.provider == "openrouter"
             and _spec.api_key_env
             and os.environ.get(_spec.api_key_env)
         ):

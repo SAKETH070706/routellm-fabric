@@ -57,6 +57,7 @@ class M3Settings(BaseModel):
     )
     image_generation_enabled: bool = True
     image_generation_timeout_s: float = 45.0
+    image_generation_require_public_privacy: bool = True
 
     @classmethod
     def from_env_and_configs(cls, config_dir: Path | str | None = None) -> M3Settings:
@@ -111,6 +112,9 @@ class M3Settings(BaseModel):
                 if isinstance(img, dict):
                     kwargs["image_generation_enabled"] = bool(img.get("enabled", True))
                     kwargs["image_generation_timeout_s"] = float(img.get("timeout_s", 45.0))
+                    kwargs["image_generation_require_public_privacy"] = bool(
+                        img.get("require_public_privacy", True)
+                    )
 
         if env_redis := os.environ.get("REDIS_URL") or os.environ.get("ROUTELLM_REDIS_URL"):
             kwargs["redis_url"] = env_redis

@@ -379,7 +379,7 @@ export default function Playground() {
                               : tool === 'web_search'
                                 ? 'Web Search'
                                 : tool === 'image_generation'
-                                  ? 'AI Horde Image'
+                                  ? 'FLUX.1 Schnell'
                                   : tool}
                           </Badge>
                         ))}

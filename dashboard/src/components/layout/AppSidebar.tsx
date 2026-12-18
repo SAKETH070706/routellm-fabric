@@ -85,7 +85,7 @@ function prefetchRoute(to: string) {
 export function AppSidebar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const { user, isAdmin, theme, toggleTheme, switchRole, logout } = useAuth()
+  const { user, isAdmin, theme, toggleTheme, logout } = useAuth()
 
   const isActiveRoute = (to: string) => {
     if (to === '/about') return pathname === '/' || pathname === '/about'
@@ -228,21 +228,6 @@ export function AppSidebar() {
               </div>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => {
-                const nextRole = isAdmin ? 'viewer' : 'admin'
-                switchRole(nextRole)
-                if (
-                  nextRole !== 'admin' &&
-                  !['/', '/about', '/overview', '/playground'].includes(pathname)
-                ) {
-                  navigate('/about')
-                }
-              }}
-            >
-              <UserCheck className="size-3.5" />
-              {isAdmin ? 'Switch to User View' : 'Switch to Admin Setup'}
-            </DropdownMenuItem>
             {isAdmin && (
               <DropdownMenuItem onClick={() => navigate('/security')}>
                 <Shield className="size-3.5" />

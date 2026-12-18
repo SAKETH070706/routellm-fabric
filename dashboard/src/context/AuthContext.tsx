@@ -9,7 +9,6 @@ interface AuthContextValue {
   theme: 'light' | 'dark'
   toggleTheme: () => void
   login: (email: string, password: string) => Promise<void>
-  switchRole: (role: AuthUser['role']) => void
   logout: () => void
 }
 
@@ -63,28 +62,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(STORAGE_TOKEN_KEY, authenticated.token)
   }, [])
 
-  const switchRole = React.useCallback((role: AuthUser['role']) => {
-    const nextUser: AuthUser =
-      role === 'admin'
-        ? {
-            email: 'admin@routellm.local',
-            name: 'Platform Admin',
-            role: 'admin',
-            tenantId: 'acme-prod',
-            token: `demo-jwt-admin-${Date.now()}`,
-          }
-        : {
-            email: 'user@routellm.local',
-            name: 'Standard User',
-            role: 'viewer',
-            tenantId: 'default',
-            token: `demo-jwt-viewer-${Date.now()}`,
-          }
-    setUser(nextUser)
-    localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(nextUser))
-    localStorage.setItem(STORAGE_TOKEN_KEY, nextUser.token)
-  }, [])
-
   const logout = React.useCallback(() => {
     setUser(null)
     localStorage.removeItem(STORAGE_USER_KEY)
@@ -99,10 +76,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       theme,
       toggleTheme,
       login,
-      switchRole,
       logout,
     }),
-    [user, theme, toggleTheme, login, switchRole, logout]
+    [user, theme, toggleTheme, login, logout]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

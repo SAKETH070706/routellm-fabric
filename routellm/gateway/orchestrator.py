@@ -371,9 +371,10 @@ class Orchestrator:
                 except TimeoutError:
                     flags.append(f"TOOL_TIMEOUT:{tool_name}")
                     continue
-                if not t_res.ok:
+                if not t_res.ok and tool_name != "image_generation":
                     continue
-                tools_used.append(tool_name)
+                if t_res.ok:
+                    tools_used.append(tool_name)
                 is_direct_calc = (
                     tool_name == "calculator"
                     and tool_cfg.pure_arithmetic_skips_llm
@@ -383,8 +384,11 @@ class Orchestrator:
                 is_direct_image = tool_name == "image_generation"
                 if is_direct_calc or is_direct_image:
                     direct_model_id = (
-                        "aihorde:image" if is_direct_image else "tool:calculator"
+                        "@cf/black-forest-labs/flux-1-schnell"
+                        if is_direct_image
+                        else "tool:calculator"
                     )
+                    direct_status = "ok" if t_res.ok else "error"
                     total_latency = int((time.perf_counter() - t_start) * 1000)
                     p_enc, r_enc, key_id = await self._encrypt_retained(
                         req.tenant_id, req.request_id, req.messages, t_res.output
@@ -411,7 +415,7 @@ class Orchestrator:
                                 difficulty=analysis.difficulty,
                                 privacy_class=analysis.privacy.value,
                                 est_input_tokens=analysis.features.est_input_tokens,
-                                status="ok",
+                                status=direct_status,
                                 final_model_id=direct_model_id,
                                 hops=0,
                                 cost_usd=0.0,
@@ -437,7 +441,7 @@ class Orchestrator:
                     self._record_telemetry(
                         req=req,
                         analysis=analysis,
-                        status="ok",
+                        status=direct_status,
                         model_id=direct_model_id,
                         tier="TOOL",
                         hops=0,
