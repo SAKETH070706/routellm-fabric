@@ -18,3 +18,7 @@ tools:
     enabled: true
     timeout_s: 5.0
     require_public_privacy: true
+  image_generation:
+    enabled: true
+    timeout_s: 45.0
+    require_public_privacy: false

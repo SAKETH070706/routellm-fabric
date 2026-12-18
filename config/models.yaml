@@ -161,6 +161,52 @@ models:
     api_key_env: MISTRAL_API_KEY
     priors: {low: [8, 2], mid: [6, 4], high: [3, 7]}
 
+  - id: aihorde-s
+    provider: aihorde
+    vendor_model: koboldcpp/Llama-3.2-3B-Instruct
+    tier: S
+    locality: external
+    enabled: false
+    base_url: https://aihorde.net/api/v2
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+    ctx_window: 8192
+    max_output: 512
+    timeout_s: 30.0
+    api_key_env: AI_HORDE_API_KEY
+    priors: {low: [8, 2], mid: [5, 5], high: [2, 8]}
+
+  - id: aihorde-m
+    provider: aihorde
+    vendor_model: koboldcpp/L3-8B-Stheno-v3.2
+    tier: M
+    locality: external
+    enabled: false
+    base_url: https://aihorde.net/api/v2
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+    ctx_window: 8192
+    max_output: 512
+    timeout_s: 45.0
+    api_key_env: AI_HORDE_API_KEY
+    priors: {low: [8, 2], mid: [7, 3], high: [5, 5]}
+
+  - id: aihorde-l
+    provider: aihorde
+    vendor_model: koboldcpp/gemma-4-31B-it-heretic
+    tier: L
+    locality: external
+    enabled: false
+    base_url: https://aihorde.net/api/v2
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+    ctx_window: 16384
+    max_output: 512
+    timeout_s: 60.0
+    supports_tools: true
+    api_key_env: AI_HORDE_API_KEY
+    priors: {low: [9, 1], mid: [8, 2], high: [7, 3]}
+
   - id: mock-s
     provider: mock
     vendor_model: mock

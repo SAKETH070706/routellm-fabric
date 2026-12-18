@@ -374,12 +374,17 @@ class Orchestrator:
                 if not t_res.ok:
                     continue
                 tools_used.append(tool_name)
-                if (
+                is_direct_calc = (
                     tool_name == "calculator"
                     and tool_cfg.pure_arithmetic_skips_llm
                     and analysis.task_class == TaskClass.MATH
                     and len(analysis.needs_tools) == 1
-                ):
+                )
+                is_direct_image = tool_name == "image_generation"
+                if is_direct_calc or is_direct_image:
+                    direct_model_id = (
+                        "aihorde:image" if is_direct_image else "tool:calculator"
+                    )
                     total_latency = int((time.perf_counter() - t_start) * 1000)
                     p_enc, r_enc, key_id = await self._encrypt_retained(
                         req.tenant_id, req.request_id, req.messages, t_res.output
@@ -390,7 +395,7 @@ class Orchestrator:
                         "request.completed",
                         {
                             "request_id": req.request_id,
-                            "model_id": "tool:calculator",
+                            "model_id": direct_model_id,
                             "hops": 0,
                             "cost_usd": 0.0,
                         },
@@ -407,7 +412,7 @@ class Orchestrator:
                                 privacy_class=analysis.privacy.value,
                                 est_input_tokens=analysis.features.est_input_tokens,
                                 status="ok",
-                                final_model_id="tool:calculator",
+                                final_model_id=direct_model_id,
                                 hops=0,
                                 cost_usd=0.0,
                                 baseline_cost_usd=0.0,
@@ -426,14 +431,14 @@ class Orchestrator:
                                 policy_version=str(cfg.policies.version),
                                 explore=False,
                                 below_floor=False,
-                                trace={"tool_skip_llm": "calculator"},
+                                trace={"tool_skip_llm": tool_name},
                             ),
                         )
                     self._record_telemetry(
                         req=req,
                         analysis=analysis,
                         status="ok",
-                        model_id="tool:calculator",
+                        model_id=direct_model_id,
                         tier="TOOL",
                         hops=0,
                         cost_usd=0.0,
@@ -448,7 +453,7 @@ class Orchestrator:
                         text=t_res.output,
                         meta=RouteMeta(
                             decision_id=f"dec_tool_{req.request_id}",
-                            model_id="tool:calculator",
+                            model_id=direct_model_id,
                             tier="TOOL",
                             cost_usd=0.0,
                             baseline_cost_usd=0.0,

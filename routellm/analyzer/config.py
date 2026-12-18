@@ -55,6 +55,8 @@ class M3Settings(BaseModel):
     web_search_allowed_domains: list[str] = Field(
         default_factory=lambda: ["docs.python.org", "en.wikipedia.org"]
     )
+    image_generation_enabled: bool = True
+    image_generation_timeout_s: float = 45.0
 
     @classmethod
     def from_env_and_configs(cls, config_dir: Path | str | None = None) -> M3Settings:
@@ -105,6 +107,10 @@ class M3Settings(BaseModel):
                     kwargs["web_search_require_public_privacy"] = bool(
                         web.get("require_public_privacy", True)
                     )
+                img = tools_map.get("image_generation")
+                if isinstance(img, dict):
+                    kwargs["image_generation_enabled"] = bool(img.get("enabled", True))
+                    kwargs["image_generation_timeout_s"] = float(img.get("timeout_s", 45.0))
 
         if env_redis := os.environ.get("REDIS_URL") or os.environ.get("ROUTELLM_REDIS_URL"):
             kwargs["redis_url"] = env_redis

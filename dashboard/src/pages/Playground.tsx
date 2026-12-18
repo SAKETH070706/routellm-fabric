@@ -49,6 +49,56 @@ interface ChatTurn {
   error?: string
 }
 
+const MARKDOWN_IMAGE_RE = /!\[([^\]]*)\]\(([^)\s]+)\)/g
+
+function renderAssistantContent(content: string) {
+  const parts: React.ReactNode[] = []
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+  MARKDOWN_IMAGE_RE.lastIndex = 0
+
+  while ((match = MARKDOWN_IMAGE_RE.exec(content)) !== null) {
+    const before = content.slice(lastIndex, match.index).trim()
+    if (before) {
+      parts.push(
+        <p key={`txt-${lastIndex}`} className="whitespace-pre-wrap text-foreground/95">
+          {before}
+        </p>
+      )
+    }
+    const alt = match[1] || 'Generated image'
+    const src = match[2]
+    if (/^(https?:\/\/|data:image\/)/i.test(src)) {
+      parts.push(
+        <div key={`img-${match.index}`} className="my-2">
+          <a href={src} target="_blank" rel="noreferrer" className="block w-fit">
+            <img
+              src={src}
+              alt={alt}
+              className="max-h-96 max-w-full rounded-2xl border border-primary/25 bg-white/60 object-contain shadow-md transition-transform hover:scale-[1.01]"
+            />
+          </a>
+        </div>
+      )
+    }
+    lastIndex = match.index + match[0].length
+  }
+
+  const remaining = content.slice(lastIndex).trim()
+  if (remaining) {
+    parts.push(
+      <p key={`txt-${lastIndex}`} className="whitespace-pre-wrap text-foreground/95">
+        {remaining}
+      </p>
+    )
+  }
+
+  if (parts.length === 0) {
+    return <p className="whitespace-pre-wrap text-foreground/95">{content}</p>
+  }
+  return <div className="space-y-2">{parts}</div>
+}
+
 export default function Playground() {
   const { user } = useAuth()
   const {
@@ -328,7 +378,9 @@ export default function Playground() {
                               ? 'RAG'
                               : tool === 'web_search'
                                 ? 'Web Search'
-                                : tool}
+                                : tool === 'image_generation'
+                                  ? 'AI Horde Image'
+                                  : tool}
                           </Badge>
                         ))}
                       </div>
@@ -336,7 +388,7 @@ export default function Playground() {
                     {turn.error ? (
                       <p className="text-destructive">{turn.error}</p>
                     ) : (
-                      <p className="whitespace-pre-wrap text-foreground/95">{turn.content}</p>
+                      renderAssistantContent(turn.content)
                     )}
                     {!turn.error && (
                       <div className="flex items-center gap-1 pt-0.5">
