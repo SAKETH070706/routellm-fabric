@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
 from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -82,12 +84,24 @@ if "PYTEST_CURRENT_TEST" not in os.environ:
         and os.environ.get(_spec.api_key_env)
         for _spec in _specs
     )
+    _ollama_url = os.environ.get("OLLAMA_BASE_URL", "").strip()
     if _has_keyed_external:
         for _spec in _specs:
             if _spec.api_key_env and not os.environ.get(_spec.api_key_env):
                 _spec.enabled = False
-            elif _spec.provider in ("mock", "ollama"):
+            elif _spec.provider == "mock":
                 _spec.enabled = False
+            elif _spec.provider == "ollama":
+                if _ollama_url:
+                    _spec.base_url = _ollama_url
+                    _spec.enabled = True
+                else:
+                    _spec.enabled = False
+    elif _ollama_url:
+        for _spec in _specs:
+            if _spec.provider == "ollama":
+                _spec.base_url = _ollama_url
+                _spec.enabled = True
 _mock_provider = MockProvider()
 _redis_url = os.environ.get("REDIS_URL")
 _database_url = os.environ.get("DATABASE_URL")
@@ -171,6 +185,89 @@ _tools: dict[str, Tool] = {
     ),
 }
 _telemetry = AdminTelemetryStore()
+_bench_report_path = Path("data/bench/reports/report.json")
+if _bench_report_path.exists():
+    try:
+        _raw_report = json.loads(_bench_report_path.read_text(encoding="utf-8"))
+        if isinstance(_raw_report, dict) and isinstance(_raw_report.get("systems"), list):
+            _normalized_systems = [
+                {
+                    **s,
+                    "system": s.get("system") or s.get("system_name") or s.get("system_id", ""),
+                    "is_ours": bool(
+                        s.get("is_ours", s.get("system_id") in ("S6", "S7", "S8"))
+                    ),
+                    "avg_quality": float(
+                        s.get("avg_quality") or s.get("avg_score") or s.get("pass_rate") or 0.0
+                    ),
+                    "total_cost_usd": float(s.get("total_cost_usd") or 0.0),
+                    "cost_savings_pct": float(
+                        s.get("cost_savings_pct") or s.get("savings_vs_s3_pct") or 0.0
+                    ),
+                    "fallback_rate_pct": round(
+                        float(
+                            s.get("fallback_rate_pct")
+                            or (float(s.get("fallback_rate") or 0.0) * 100.0)
+                        ),
+                        2,
+                    ),
+                    "hallucination_rate_pct": float(s.get("hallucination_rate_pct") or 0.0),
+                    "p50_latency_ms": round(float(s.get("p50_latency_ms") or 0.0), 1),
+                    "p95_latency_ms": round(float(s.get("p95_latency_ms") or 0.0), 1),
+                }
+                for s in _raw_report["systems"]
+                if isinstance(s, dict)
+            ]
+            _raw_cats = _raw_report.get("category_breakdown", [])
+            _by_sys_cat: dict[tuple[str, str], dict[str, Any]] = {}
+            if isinstance(_raw_cats, list):
+                for _c in _raw_cats:
+                    if isinstance(_c, dict) and "system_id" in _c and "category" in _c:
+                        _by_sys_cat[(str(_c["system_id"]), str(_c["category"]))] = _c
+            _cat_names = sorted({cat for _, cat in _by_sys_cat})
+            _normalized_cats: list[dict[str, Any]] = []
+            for _cat_name in _cat_names:
+                _s7 = _by_sys_cat.get(("S7", _cat_name)) or _by_sys_cat.get(("S8", _cat_name))
+                _s3 = _by_sys_cat.get(("S3", _cat_name))
+                if not _s7 or not _s3:
+                    continue
+                _s7_cost = float(_s7.get("total_cost_usd") or 0.0)
+                _s3_cost = float(_s3.get("total_cost_usd") or 0.0)
+                _sav_pct = ((1.0 - _s7_cost / _s3_cost) * 100.0) if _s3_cost > 0 else 0.0
+                _dom_tier = "S" if _sav_pct >= 70.0 else ("M" if _sav_pct >= 30.0 else "L")
+                _normalized_cats.append(
+                    {
+                        "category": _cat_name,
+                        "count": int(_s7.get("count") or 0),
+                        "dominant_tier": _dom_tier,
+                        "routellm_quality": float(_s7.get("avg_score") or 0.0),
+                        "always_large_quality": float(_s3.get("avg_score") or 0.0),
+                        "routellm_cost_usd": _s7_cost,
+                        "savings_pct": round(_sav_pct, 1),
+                    }
+                )
+            _telemetry.benchmarks.append(
+                {
+                    **_raw_report,
+                    "name": (
+                        f"RouteLLM Fabric Benchmark "
+                        f"(seed={_raw_report.get('seed', 42)}, "
+                        f"split={_raw_report.get('split', 'all')})"
+                    ),
+                    "systems": _normalized_systems,
+                    "categories": _normalized_cats,
+                    "judge_human_agreement_pct": float(
+                        _raw_report.get("judge_human_agreement_pct") or 0.0
+                    ),
+                    "id": f"bench_{str(_raw_report.get('config_hash', 'saved'))[:8]}",
+                    "created_at": datetime.now(UTC).isoformat(),
+                    "status": "completed",
+                    "config_version": _config_store.current.policies.version,
+                    "env": os.environ.get("ROUTELLM_ENV", "dev"),
+                }
+            )
+    except Exception:
+        pass
 _auth_enabled = os.environ.get("ROUTELLM_AUTH_ENABLED", "").lower() in ("1", "true", "yes")
 _admin_read_deps = [Depends(require_viewer)] if _auth_enabled else None
 _admin_write_deps = [Depends(require_admin)] if _auth_enabled else None

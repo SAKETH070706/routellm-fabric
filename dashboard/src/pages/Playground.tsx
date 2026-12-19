@@ -1,4 +1,6 @@
 import * as React from 'react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import {
   ArrowUp,
   Check,
@@ -63,6 +65,14 @@ function getStoredTurns(storageKey: string): ChatTurn[] {
 
 const MARKDOWN_IMAGE_RE = /!\[([^\]]*)\]\(([^)\s]+)\)/g
 
+function MarkdownBlock({ text }: { text: string }) {
+  return (
+    <div className="space-y-2.5 text-sm leading-relaxed text-foreground/95 [&_h1]:text-lg [&_h1]:font-semibold [&_h2]:mt-3 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-2 [&_h3]:text-sm [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1 [&_blockquote]:border-l-2 [&_blockquote]:border-primary/40 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-border/70 [&_pre]:bg-muted/60 [&_pre]:p-3 [&_pre]:text-xs [&_code]:rounded [&_code]:bg-muted/70 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[12px] [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs [&_th]:border [&_th]:border-border [&_th]:bg-muted/60 [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-semibold [&_td]:border [&_td]:border-border [&_td]:px-2.5 [&_td]:py-1.5 [&_hr]:border-border/60 [&_a]:text-primary [&_a]:underline">
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
+    </div>
+  )
+}
+
 function renderAssistantContent(content: string) {
   const parts: React.ReactNode[] = []
   let lastIndex = 0
@@ -72,11 +82,7 @@ function renderAssistantContent(content: string) {
   while ((match = MARKDOWN_IMAGE_RE.exec(content)) !== null) {
     const before = content.slice(lastIndex, match.index).trim()
     if (before) {
-      parts.push(
-        <p key={`txt-${lastIndex}`} className="whitespace-pre-wrap text-foreground/95">
-          {before}
-        </p>
-      )
+      parts.push(<MarkdownBlock key={`txt-${lastIndex}`} text={before} />)
     }
     const alt = match[1] || 'Generated image'
     const src = match[2]
@@ -98,15 +104,11 @@ function renderAssistantContent(content: string) {
 
   const remaining = content.slice(lastIndex).trim()
   if (remaining) {
-    parts.push(
-      <p key={`txt-${lastIndex}`} className="whitespace-pre-wrap text-foreground/95">
-        {remaining}
-      </p>
-    )
+    parts.push(<MarkdownBlock key={`txt-${lastIndex}`} text={remaining} />)
   }
 
   if (parts.length === 0) {
-    return <p className="whitespace-pre-wrap text-foreground/95">{content}</p>
+    return <MarkdownBlock text={content} />
   }
   return <div className="space-y-2">{parts}</div>
 }
