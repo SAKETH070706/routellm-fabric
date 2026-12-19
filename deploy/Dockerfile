@@ -18,6 +18,7 @@ RUN pip install --no-cache-dir --no-index --find-links=/wheels /wheels/*.whl && 
 
 COPY config ./config
 COPY alembic.ini ./
+COPY data ./data
 COPY routellm ./routellm
 
 USER routellm
